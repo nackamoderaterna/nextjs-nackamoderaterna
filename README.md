@@ -26,6 +26,8 @@ Every variable is listed in `.env.example`. Set the same ones in Vercel → Sett
 | `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset (`production`) | Yes | All |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL without a trailing slash, used for canonical links, the sitemap and structured data | Yes | All |
 | `NEXT_PUBLIC_SANITY_STUDIO_URL` | Optional, development only: the hosted Studio's URL. Turns on visual-editing overlays | Yes | None |
+| `SANITY_API_READ_TOKEN` | Sanity token with the Viewer role, so the site can read the private dataset. Create it in sanity.io/manage → API → Tokens | No | All |
+| `NEWS_ACCESS_SECRET` | Signs the access cookies for password-protected news; at least 32 characters. Generate with `openssl rand -base64 32`. Changing it signs everyone out of protected articles | No | All |
 | `SANITY_REVALIDATE_SECRET` | Shared secret for the Sanity webhook that calls `/api/revalidate` | No | Production, Preview |
 | `RESEND_API_KEY` | Resend API key for the contact form | No | Production, Preview |
 | `RESEND_FROM_EMAIL` | Sender address, on a domain verified in Resend | No | Production, Preview |
@@ -33,6 +35,8 @@ Every variable is listed in `.env.example`. Set the same ones in Vercel → Sett
 | `CONTACT_EMAIL` | Where contact form submissions are sent | No | Production, Preview |
 
 Never prefix a secret with `NEXT_PUBLIC_`: those values are built into the browser bundle.
+
+The Sanity client (`src/lib/sanity/client.ts`) is server-only and carries the read token. Code that needs Sanity data in the browser must get it through a server action or a route handler, never by importing the client.
 
 ## Content and the Studio
 

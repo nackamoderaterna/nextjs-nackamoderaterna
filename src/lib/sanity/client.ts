@@ -1,3 +1,4 @@
+import "server-only";
 import { createClient } from "next-sanity";
 
 const isDevelopment = process.env.NODE_ENV === "development";
@@ -12,6 +13,9 @@ export const sanityClient = createClient({
   // Disable CDN in development for immediate updates, enable in production for performance
   useCdn: !isDevelopment,
   perspective: "published",
+  // A Viewer token, so the site can read a private dataset. Server-only:
+  // this module must never end up in a client bundle.
+  token: process.env.SANITY_API_READ_TOKEN,
   stega: isDevelopment && studioUrl
     ? {
         enabled: true,
