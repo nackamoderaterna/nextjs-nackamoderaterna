@@ -1,16 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useCallback } from "react";
-import type { PoliticianWithNamnd } from "@/lib/politicians";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/lib/components/ui/tabs";
-import { Skeleton } from "@/lib/components/ui/skeleton";
 import { LayoutGrid, Table } from "lucide-react";
+import type { PoliticianWithNamnd } from "@/lib/politicians";
+import { Skeleton } from "@/lib/components/ui/skeleton";
+import { ViewSwitcher } from "@/lib/components/shared/data-table/ViewSwitcher";
 
 const PoliticiansDataTable = dynamic(
-  () =>
-    import("./PoliticiansDataTable").then((mod) => mod.PoliticiansDataTable),
+  () => import("./PoliticiansDataTable").then((mod) => mod.PoliticiansDataTable),
   {
     loading: () => (
       <div className="space-y-4">
@@ -23,54 +20,25 @@ const PoliticiansDataTable = dynamic(
       </div>
     ),
     ssr: false,
-  }
+  },
 );
 
-interface PoliticiansViewSwitcherProps {
-  politicians: PoliticianWithNamnd[];
-  children: React.ReactNode;
-}
-
+/** Cards (rendered on the server, passed as children) or the table. */
 export function PoliticiansViewSwitcher({
   politicians,
   children,
-}: PoliticiansViewSwitcherProps) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const view = searchParams.get("view") === "table" ? "table" : "cards";
-
-  const handleViewChange = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (value === "table") {
-        params.set("view", "table");
-      } else {
-        params.delete("view");
-      }
-      const qs = params.toString();
-      router.push(qs ? `/politiker?${qs}` : "/politiker");
-    },
-    [searchParams, router]
-  );
-
+}: {
+  politicians: PoliticianWithNamnd[];
+  children: React.ReactNode;
+}) {
   return (
-    <Tabs value={view} onValueChange={handleViewChange} className="w-full">
-      <TabsList className="mb-6">
-        <TabsTrigger value="cards" className="gap-2">
-          <LayoutGrid className="size-4" />
-          Kortvy
-        </TabsTrigger>
-        <TabsTrigger value="table" className="gap-2">
-          <Table className="size-4" />
-          Tabell
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="cards" className="mt-0">
-        {children}
-      </TabsContent>
-      <TabsContent value="table" className="mt-0">
-        <PoliticiansDataTable data={politicians} />
-      </TabsContent>
-    </Tabs>
+    <ViewSwitcher
+      path="/politiker"
+      defaultView="cards"
+      views={[
+        { value: "cards", label: "Kortvy", icon: LayoutGrid, content: children },
+        { value: "table", label: "Tabell", icon: Table, content: <PoliticiansDataTable data={politicians} /> },
+      ]}
+    />
   );
 }
