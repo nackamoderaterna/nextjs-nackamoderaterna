@@ -99,6 +99,8 @@ export function getMenuItemHref(item: MenuItemWithReference): string {
   if (item.linkType === "internal" && item.internalLink) {
     const { _type, slug } = item.internalLink;
     if (!slug || slug === "$1") return "#";
+    // The "hem" page is the home page.
+    if (_type === "page" && slug === "hem") return "/";
 
     // Map content types to their routes
     const routeMap: Record<string, string> = {

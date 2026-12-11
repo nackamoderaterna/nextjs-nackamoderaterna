@@ -192,7 +192,8 @@ export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][
 }`;
 
 // Query to get all page slugs for static generation
-export const allPageSlugsQuery = groq`*[_type == "page" && defined(slug.current)] {
+// Excludes "hem", which is served at "/" (see the redirect in next.config.ts).
+export const allPageSlugsQuery = groq`*[_type == "page" && defined(slug.current) && slug.current != "hem"] {
   "slug": slug.current
 }`;
 

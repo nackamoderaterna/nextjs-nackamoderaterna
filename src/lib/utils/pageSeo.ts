@@ -38,7 +38,8 @@ export function generatePageMetadata(
   }
 
   const slug = page.slug?.current || "";
-  const url = slug ? `/${slug}` : "/";
+  // The "hem" page is served at the root.
+  const url = slug && slug !== "hem" ? `/${slug}` : "/";
   const pageTitle = page.title || "Sida";
 
   // Use the SEO title if set, otherwise the page title. The home page

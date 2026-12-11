@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // The home page is the page document with slug "hem".
+      {
+        source: "/hem",
+        destination: "/",
+        permanent: true,
+      },
       {
         source: "/val-2026-mobile",
         destination: "/",
