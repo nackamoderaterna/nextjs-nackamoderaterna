@@ -62,5 +62,3 @@ export type NewsExpanded = WithDereferencedFields<NewsBase, NewsRefs> & {
   }>;
 };
 
-/** @deprecated Use NewsExpanded. */
-export type NewsWithReferences = NewsExpanded;

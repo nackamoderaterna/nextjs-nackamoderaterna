@@ -10,8 +10,6 @@ import type { Dereferenced, WithEffectiveDate } from "./shared";
 
 export type { Dereferenced, WithEffectiveDate } from "./shared";
 
-export type BlockAlignment = "left" | "center" | "right";
-
 /** Block heading object (title + subtitle + anchorId) used across all blocks */
 export type BlockHeadingData = {
   title?: string | null;

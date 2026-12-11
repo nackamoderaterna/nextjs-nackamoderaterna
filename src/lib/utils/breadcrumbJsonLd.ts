@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/site";
+
 export interface BreadcrumbItem {
   name: string;
   /** Relative path, e.g. "/nyheter". Omit for the last (current) item. */
@@ -5,8 +7,6 @@ export interface BreadcrumbItem {
 }
 
 export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://nackamoderaterna.se";
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

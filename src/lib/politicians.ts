@@ -228,14 +228,6 @@ export function cleanPoliticianData(politician: PoliticianWithNamnd): Politician
   return cleaned;
 }
 
-/**
- * Cleans invisible Unicode characters from politician names
- * @deprecated Use cleanPoliticianData instead for comprehensive cleaning
- */
-export function cleanPoliticianName(politician: PoliticianWithNamnd): PoliticianWithNamnd {
-  return cleanPoliticianData(politician);
-}
-
 // Helper function to group politicians by their roles
 export function groupPoliticiansByRole(politicians: PoliticianWithNamnd[]) {
   const groups = {

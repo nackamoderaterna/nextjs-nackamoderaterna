@@ -9,9 +9,7 @@ import {
   allGeographicalAreaSlugsQuery,
   allPoliticalIssueSlugsQuery,
 } from "@/lib/queries/politik";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
+import { siteUrl } from "@/lib/site";
 
 export const revalidate = 86400;
 

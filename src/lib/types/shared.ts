@@ -44,3 +44,10 @@ export type WithDereferencedFields<
 > = Omit<TDoc, keyof TRefMap> & {
   [K in keyof TRefMap]?: Dereferenced<TRefMap[K]>;
 };
+
+/** A politician's role, as listed on their page. */
+export interface Role {
+  title: string;
+  description: string;
+  href?: string;
+}

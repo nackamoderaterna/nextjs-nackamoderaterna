@@ -37,6 +37,7 @@ import { ROUTE_BASE } from "@/lib/routes";
 import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 import { Button } from "@/lib/components/ui/button";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
+import { siteUrl } from "@/lib/site";
 
 // Generate static params for all politicians at build time
 export async function generateStaticParams() {
@@ -130,7 +131,6 @@ export default async function PoliticianPage({
     </div>
   ) : undefined;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const imageUrl = politician.image
     ? buildImageUrl(politician.image, { width: 1200, height: 630 })
     : undefined;

@@ -1,4 +1,4 @@
-import { Role } from "../components/politician/roleSidebar";
+import type { Role } from "@/lib/types/shared";
 import { positionTitles } from "../politicians";
 
 interface MapRolesArgs {

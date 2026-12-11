@@ -2,47 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Stack, TextInput, Card, Grid, Box, Text, useTheme } from "@sanity/ui";
 import { set, unset } from "sanity";
 import { StringInputProps } from "sanity";
-import {
-  // Bo & bygga
-  Home, Building2, Building, Warehouse, HardHat, Hammer, Wrench,
-  // Demokrati
-  Vote, Landmark, Scale, Gavel, Flag, Megaphone,
-  // Ekonomi
-  Banknote, Wallet, PiggyBank, TrendingUp, BarChart3, PieChart, Receipt,
-  // Fritid & idrott
-  Dumbbell, Trophy, Medal, Bike, PersonStanding, Volleyball,
-  // Företagande
-  Briefcase, Store, Handshake, Rocket, Lightbulb,
-  // Jobb
-  GraduationCap, ClipboardList, BadgeCheck, UserCheck,
-  // Kollektivtrafik
-  Bus, Train, Ship, Plane,
-  // Kultur
-  Palette, Music, BookOpen, Theater, Camera, Film,
-  // Miljö & klimat
-  Leaf, Recycle, Sun, CloudSun, Wind, Thermometer, Droplets,
-  // Natur
-  TreePine, Trees, Mountain, Waves, Flower2, Bird,
-  // Omsorg
-  HeartHandshake, Heart, Baby, HandHeart, Smile,
-  // Skola
-  School, BookMarked, PencilLine, Apple,
-  // Trafik & framkomlighet
-  Car, TrafficCone, CircleParking, Route, Footprints, Accessibility,
-  // Trygghet
-  Shield, ShieldCheck, LockKeyhole, Siren, Eye,
-  // Vård
-  Stethoscope, Hospital, HeartPulse, Pill, Cross,
-  // Välfärd
-  Users, Globe, CircleDot, Target,
-  // Äldre
-  Armchair, Clock, Glasses,
-  // Gemensamma / UI
-  User, Settings, Mail, Phone, MapPin, Calendar,
-  FileText, Info, CircleHelp, AlertTriangle, CheckCircle, XCircle,
-  Star, Award, Zap, ExternalLink, ChevronRight, Search,
-  Download, Upload, Link, Wifi,
-} from "lucide-react";
+import { cmsIcons, cmsIconNames } from "../../../src/lib/icons/cmsIcons";
 
 /** @sanity/ui Theme doesn't declare .color; we use it for border/button/card tokens */
 type ThemeColorTokens = {
@@ -58,32 +18,9 @@ interface ThemeWithColor {
   color?: ThemeColorTokens;
 }
 
-// Only these icons can be selected. Keep in sync with src/lib/utils/iconUtils.ts.
-const ICON_MAP: Record<string, React.ComponentType<any>> = {
-  Home, Building2, Building, Warehouse, HardHat, Hammer, Wrench,
-  Vote, Landmark, Scale, Gavel, Flag, Megaphone,
-  Banknote, Wallet, PiggyBank, TrendingUp, BarChart3, PieChart, Receipt,
-  Dumbbell, Trophy, Medal, Bike, PersonStanding, Volleyball,
-  Briefcase, Store, Handshake, Rocket, Lightbulb,
-  GraduationCap, ClipboardList, BadgeCheck, UserCheck,
-  Bus, Train, Ship, Plane,
-  Palette, Music, BookOpen, Theater, Camera, Film,
-  Leaf, Recycle, Sun, CloudSun, Wind, Thermometer, Droplets,
-  TreePine, Trees, Mountain, Waves, Flower2, Bird,
-  HeartHandshake, Heart, Baby, HandHeart, Smile,
-  School, BookMarked, PencilLine, Apple,
-  Car, TrafficCone, CircleParking, Route, Footprints, Accessibility,
-  Shield, ShieldCheck, LockKeyhole, Siren, Eye,
-  Stethoscope, Hospital, HeartPulse, Pill, Cross,
-  Users, Globe, CircleDot, Target,
-  Armchair, Clock, Glasses,
-  User, Settings, Mail, Phone, MapPin, Calendar,
-  FileText, Info, CircleHelp, AlertTriangle, CheckCircle, XCircle,
-  Star, Award, Zap, ExternalLink, ChevronRight, Search,
-  Download, Upload, Link, Wifi,
-};
-
-const CURATED_ICONS = Object.keys(ICON_MAP);
+// Only these icons can be selected. The list is shared with the site.
+const ICON_MAP: Record<string, React.ComponentType<any>> = cmsIcons;
+const CURATED_ICONS = cmsIconNames;
 
 const LucideIconInput: React.FC<StringInputProps> = (props) => {
   const { value, onChange } = props;

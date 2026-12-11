@@ -2836,23 +2836,6 @@ export type FooterQueryResult = {
   }> | null;
   legalText: string | null;
 } | null;
-// Variable: navigationGeographicalAreasQuery
-// Query: *[_type == "geographicalArea"] | order(name asc) {  _id,  name,  "slug": slug.current}
-export type NavigationGeographicalAreasQueryResult = Array<{
-  _id: string;
-  name: string | null;
-  slug: string | null;
-}>;
-// Variable: navigationPoliticalAreasQuery
-// Query: *[_type == "politicalArea"] | order(name asc) {  _id,  name,  "slug": slug.current,  icon{ name }}
-export type NavigationPoliticalAreasQueryResult = Array<{
-  _id: string;
-  name: string | null;
-  slug: string | null;
-  icon: {
-    name: string | null;
-  } | null;
-}>;
 
 // Source: ./src/lib/queries/nyheter.ts
 // Variable: newsQuery
@@ -3066,45 +3049,6 @@ export type NewsQueryResult = {
     } | null;
   }>;
 } | null;
-// Variable: newsListQuery
-// Query: *[_type == "news"] | order(coalesce(dateOverride, _createdAt) desc) {   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } }
-export type NewsListQueryResult = Array<{
-  _id: string;
-  title: string | null;
-  slug: Slug | null;
-  excerpt: string | null;
-  variant: "debate" | "default" | "pressrelease" | null;
-  mainImage: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    media?: unknown;
-    hotspot: SanityImageHotspot | null;
-    crop: SanityImageCrop | null;
-    alt?: string;
-    aspectRatio?: "auto" | "landscape" | "portrait" | "square";
-    _type: "image";
-  } | null;
-  dateOverride: string | null;
-  _createdAt: string;
-  effectiveDate: string;
-  politicalAreas: Array<{
-    _id: string;
-    name: string | null;
-    slug: Slug | null;
-    icon: {
-      name: string | null;
-    } | null;
-  }> | null;
-  series: {
-    _id: string;
-    title: string | null;
-    slug: Slug | null;
-  } | null;
-}>;
 // Variable: allNewsSlugsQuery
 // Query: *[_type == "news" && defined(slug.current)] {  "slug": slug.current,  "lastModified": _updatedAt}
 export type AllNewsSlugsQueryResult = Array<{
@@ -4561,10 +4505,7 @@ declare module "@sanity/client" {
     "\n  *[_type == \"globalSettings\"][0] {\n    companyName,\n    logo,\n    bliMedlemUrl,\n    mainNavigation[] {\n      title,\n      linkType,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      },\n      url,\n      children[] {\n        title,\n        linkType,\n        staticRoute,\n        \"internalLink\": internalLink-> {\n          _type,\n          \"slug\": slug.current,\n          title,\n          name\n        },\n        url\n      }\n    },\n    contactInfo,\n    pressContactInfo,\n    postAddress,\n    visitingAddress,\n    socialLinks,\n    seo{\n      title,\n      description,\n      keywords,\n      image{\n        ...,\n        hotspot,\n        crop,\n        \"url\": asset->url\n      }\n    },\n    \"handlingsprogram\": handlingsprogram {\n      ...,\n      \"url\": asset->url,\n      \"originalFilename\": asset->originalFilename\n    }\n  }\n": GlobalSettingsQueryResult;
     "*[_id == \"navigationHeader\"][0] {\n  _id,\n  title,\n  customMenuItems[] {\n    title,\n    linkType,\n    staticRoute,\n    \"internalLink\": internalLink-> {\n      ...,\n      _type,\n      \"slug\": slug.current,\n      title,\n      name\n    },\n    url,\n    children[] {\n      ...,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        ...,\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      }\n    }\n  }\n}": NavigationQueryResult;
     "*[_id == \"navigationFooter\"][0] {\n  _id,\n  columns[] {\n    title,\n    items[] {\n      title,\n      linkType,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        ...,\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      },\n      url\n    }\n  },\n  footerText,\n  legalText\n}": FooterQueryResult;
-    "*[_type == \"geographicalArea\"] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current\n}": NavigationGeographicalAreasQueryResult;
-    "*[_type == \"politicalArea\"] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  icon{ name }\n}": NavigationPoliticalAreasQueryResult;
     "\n*[\n  _type == \"news\" &&\n  slug.current == $slug\n][0]{\n  ...,\n  \"mainImage\": mainImage{\n    ...,\n    \"dimensions\": asset->metadata.dimensions\n  },\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n\n  \"documents\": documents[]{\n    title,\n    \"url\": file.asset->url,\n    \"originalFilename\": file.asset->originalFilename\n  },\n\n  \"referencedPoliticians\": referencedPolitician[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n\n  \"geographicalAreas\": geographicalAreas[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalIssues\": politicalIssues[]->{\n    _id,\n    question,\n    slug\n  },\n\n  \"series\": articleSeries->{\n    _id,\n    title,\n    slug,\n    description\n  },\n  \"seriesNews\": *[\n    _type == \"news\"\n    && defined(^.articleSeries._ref)\n    && references(^.articleSeries._ref)\n  ] | order(coalesce(dateOverride, _createdAt) desc) { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n  \"relatedByPoliticalArea\": *[\n    _type == \"news\"\n    && defined(^.politicalAreas[0]._ref)\n    && references(^.politicalAreas[0]._ref)\n    && slug.current != ^.slug.current\n  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n }\n}\n": NewsQueryResult;
-    "*[_type == \"news\"] | order(coalesce(dateOverride, _createdAt) desc) { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n }": NewsListQueryResult;
     "*[_type == \"news\" && defined(slug.current)] {\n  \"slug\": slug.current,\n  \"lastModified\": _updatedAt\n}": AllNewsSlugsQueryResult;
     "{\n  \"items\": *[\n    _type == \"news\"\n    && ($areaSlug == null || $areaSlug == \"\" || $areaSlug in politicalAreas[]->slug.current)\n    && ($variant == null || variant == $variant)\n  ] | order(coalesce(dateOverride, _createdAt) desc)[$start...$end] { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n  \"total\": count(*[\n    _type == \"news\"\n    && ($areaSlug == null || $areaSlug == \"\" || $areaSlug in politicalAreas[]->slug.current)\n    && ($variant == null || variant == $variant)\n  ])\n}": NewsListPaginatedQueryResult;
     "\n  *[_type == \"politicalArea\"] | order(name asc) {\n    _id,\n    name,\n    slug,\n    title,\n    icon{ name }\n  }\n": AllPoliticalAreasQueryResult;

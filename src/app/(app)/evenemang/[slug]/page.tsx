@@ -27,6 +27,7 @@ import { ContentHero } from "@/lib/components/shared/ContentHero";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
 import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
+import { siteUrl } from "@/lib/site";
 
 // Generate static params for all events at build time
 export async function generateStaticParams() {
@@ -129,7 +130,6 @@ export default async function EventPage({ params }: Props) {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanInvisibleUnicode(address))}`
       : undefined);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const imageUrl = event.image
     ? buildImageUrl(event.image, { width: 1200, height: 630 })
     : seoDefaults.image;

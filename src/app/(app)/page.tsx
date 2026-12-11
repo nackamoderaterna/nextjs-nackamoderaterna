@@ -11,6 +11,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generatePageMetadata } from "@/lib/utils/pageSeo";
 import type { PageData } from "@/lib/types/pages";
+import { siteUrl } from "@/lib/site";
 
 export const revalidate = 86400;
 
@@ -29,8 +30,6 @@ export default async function Home() {
   if (!page) {
     notFound();
   }
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://nackamoderaterna.se";
 
   const sameAs = settings
     ? [

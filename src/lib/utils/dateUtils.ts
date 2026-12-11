@@ -55,24 +55,6 @@ export function getMonth(timestamp: string | Date) {
   return months[month];
 }
 
-export function formatDateRange(startDate: string | Date, endDate?: string | Date): string {
-  const start = new Date(startDate);
-  const startFormatted = start.toLocaleDateString("sv-SE", {
-    dateStyle: "long",
-  });
-
-  if (!endDate) {
-    return startFormatted;
-  }
-
-  const end = new Date(endDate);
-  const endFormatted = end.toLocaleDateString("sv-SE", {
-    dateStyle: "long",
-  });
-
-  return `${startFormatted} – ${endFormatted}`;
-}
-
 /**
  * Formats a date for display in Swedish format (e.g., "20 Januari")
  */

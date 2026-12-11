@@ -21,6 +21,7 @@ import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 import Link from "next/link";
 import { NewsCard } from "@/lib/components/news/NewsCard";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { siteUrl } from "@/lib/site";
 
 // Generate static params for all news articles at build time
 export async function generateStaticParams() {
@@ -80,8 +81,6 @@ export default async function NewsArticlePage({
     notFound();
   }
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const imageUrl =
     news.mainImage && (news.mainImage as { asset?: unknown }).asset
       ? buildImageUrl(news.mainImage, { width: 1200, height: 630 })

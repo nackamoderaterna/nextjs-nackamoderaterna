@@ -3,6 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { groq } from "next-sanity";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
+import { siteUrl } from "@/lib/site";
 
 interface GenerateMetadataParams {
   title: string;
@@ -44,12 +45,6 @@ export async function getGlobalSeoDefaults(): Promise<GlobalSeoDefaults> {
   return { description, image };
 }
 
-/** Fetches globalSettings logo/seo image and returns OG image URL, or undefined if none. */
-export async function getDefaultOgImage(): Promise<string | undefined> {
-  const defaults = await getGlobalSeoDefaults();
-  return defaults.image;
-}
-
 export function generateMetadata({
   title,
   description,
@@ -60,7 +55,6 @@ export function generateMetadata({
   modifiedTime,
   keywords,
 }: GenerateMetadataParams): Metadata {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const fullUrl = url ? `${siteUrl}${url}` : siteUrl;
   const imageUrl = image
     ? (image.startsWith("http") ? image : `${siteUrl}${image}`)
