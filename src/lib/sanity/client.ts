@@ -1,7 +1,9 @@
 import { createClient } from "next-sanity";
 
 const isDevelopment = process.env.NODE_ENV === "development";
-const studioUrl = process.env.NEXT_PUBLIC_SANITY_STUDIO_URL || "/studio";
+// The Studio is hosted by Sanity. Set this locally to make visual-editing
+// overlays link to it; without it, stega encoding stays off.
+const studioUrl = process.env.NEXT_PUBLIC_SANITY_STUDIO_URL;
 
 export const sanityClient = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
@@ -10,7 +12,7 @@ export const sanityClient = createClient({
   // Disable CDN in development for immediate updates, enable in production for performance
   useCdn: !isDevelopment,
   perspective: "published",
-  stega: isDevelopment
+  stega: isDevelopment && studioUrl
     ? {
         enabled: true,
         studioUrl,

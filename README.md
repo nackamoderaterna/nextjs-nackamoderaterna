@@ -14,11 +14,7 @@ Then, create a `.env.local` file in the root directory and add your environment 
 cp .env.example .env.local
 ```
 
-Required environment variables:
-- `NEXT_PUBLIC_SANITY_PROJECT_ID` - Your Sanity project ID
-- `NEXT_PUBLIC_SANITY_DATASET` - Your Sanity dataset (e.g., "production")
-- `RESEND_API_KEY` - Your Resend API key (get from https://resend.com)
-- `CONTACT_EMAIL` - Email address where contact form submissions will be sent
+Every variable the code reads is listed in `.env.example`, with a comment on what it does. For local development you need at least `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 
 Run the development server:
 

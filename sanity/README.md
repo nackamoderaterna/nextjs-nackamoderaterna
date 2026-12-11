@@ -1,9 +1,5 @@
-# Sanity Clean Content Studio
+# Sanity Studio
 
-Congratulations, you have now installed the Sanity Content Studio, an open-source real-time content editing environment connected to the Sanity backend.
+The Studio's schemas and configuration live here and in `sanity.config.ts` at the repo root. Sanity hosts the Studio; the website has no `/studio` route.
 
-Now you can do the following things:
-
-- [Read “getting started” in the docs](https://www.sanity.io/docs/introduction/getting-started?utm_source=readme)
-- [Join the Sanity community](https://www.sanity.io/community/join?utm_source=readme)
-- [Extend and build plugins](https://www.sanity.io/docs/content-studio/extending?utm_source=readme)
+Run it locally with `npx sanity dev`, and deploy it with `npx sanity deploy` from the repo root, after the website changes it depends on are deployed.

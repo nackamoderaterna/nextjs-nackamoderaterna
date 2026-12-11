@@ -31,7 +31,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  transpilePackages: ["@sanity/ui", "@sanity/icons"],
 };
 
 export default nextConfig;
