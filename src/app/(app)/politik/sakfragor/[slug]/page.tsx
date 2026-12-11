@@ -37,8 +37,7 @@ import {
 import { Heart } from "lucide-react";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
-import { format } from "date-fns";
-import { sv } from "date-fns/locale";
+import { formatLongDate } from "@/lib/utils/dateUtils";
 import { ReactNode } from "react";
 
 // Generate static params for all political issues at build time
@@ -193,7 +192,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
       <Sidebar key="fulfilled" heading="Uppfylld">
         <p className="text-sm text-muted-foreground">
           Uppfyllt den{" "}
-          {format(new Date(data.fulfilledAt), "d MMMM yyyy", { locale: sv })}
+          {formatLongDate(data.fulfilledAt)}
         </p>
       </Sidebar>,
     );

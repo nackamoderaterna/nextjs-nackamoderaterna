@@ -10,13 +10,10 @@ import {
 import { Button } from "@/lib/components/ui/button";
 import { EventCard } from "@/lib/components/events/eventCard";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
-import { sanityClient } from "@/lib/sanity/client";
-import { buildPaginatedEventsQuery } from "@/lib/queries/events";
+import { getEventsPage } from "@/app/(app)/evenemang/actions";
 import { formatTimeRange, formatAddress } from "@/lib/utils/dateUtils";
 import { ChevronDown, Loader2 } from "lucide-react";
 import type { Event } from "~/sanity.types";
-
-const PAGE_SIZE = 10;
 
 interface EventTypeDoc {
   _id: string;
@@ -121,19 +118,12 @@ export function EventTabs({
 
     setLoading(true);
     try {
-      const start = currentList.length;
-      const end = start + PAGE_SIZE;
-      const query = buildPaginatedEventsQuery(direction, {
-        typeFilter: !!typeSlug,
+      const data = await getEventsPage({
+        direction,
+        start: currentList.length,
+        typeSlug,
         publicOnly,
       });
-      const params: Record<string, unknown> = { start, end };
-      if (typeSlug) params.eventTypeSlug = typeSlug;
-
-      const data = await sanityClient.fetch<{ items: Event[]; total: number }>(
-        query,
-        params,
-      );
       setList((prev) => [...prev, ...(data.items || [])]);
       setTotal(data.total);
     } catch {

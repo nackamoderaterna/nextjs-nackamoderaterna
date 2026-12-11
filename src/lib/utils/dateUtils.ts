@@ -24,6 +24,18 @@ export function formatDate(timestamp: string | Date) {
   return `${day} ${month} ${year}`;
 }
 
+const longDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Stockholm",
+});
+
+/** Formats a date as e.g. "5 mars 2025". */
+export function formatLongDate(timestamp: string | Date) {
+  return longDateFormat.format(new Date(timestamp));
+}
+
 export function getMonth(timestamp: string | Date) {
   const month = new Date(timestamp).getMonth();
   const months = [
