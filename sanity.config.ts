@@ -21,6 +21,9 @@ export default defineConfig({
     process.env.SANITY_STUDIO_DATASET ??
     process.env.NEXT_PUBLIC_SANITY_DATASET ??
     "production",
+  // The hosted Studio and the Sanity dashboard link to /studio/...; without
+  // it the Studio reads "studio" as a tool name ("Tool not found: studio").
+  basePath: "/studio",
 
   plugins: [structureTool({ structure: deskStructure }), svSELocale()],
   schema: {
