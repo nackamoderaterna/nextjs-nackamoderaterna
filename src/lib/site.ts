@@ -4,3 +4,8 @@ export const siteUrl = (
 ).replace(/\/+$/, "");
 
 export const siteName = "Nackamoderaterna";
+
+/** JSON-LD @id of the party, defined on the home page. */
+export const organizationId = `${siteUrl}/#organization`;
+/** JSON-LD @id of the website, defined on the home page. */
+export const websiteId = `${siteUrl}/#website`;

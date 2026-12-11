@@ -20,7 +20,7 @@ import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcr
 import Link from "next/link";
 import { NewsCard } from "@/lib/components/news/NewsCard";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
-import { siteUrl } from "@/lib/site";
+import { organizationId, siteUrl } from "@/lib/site";
 
 // Generate static params for all news articles at build time
 export async function generateStaticParams() {
@@ -102,14 +102,8 @@ export default async function NewsArticlePage({
     image: imageUrl,
     description: news.excerpt || undefined,
     url: `${siteUrl}${ROUTE_BASE.NEWS}/${slug}`,
-    author: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-    },
+    author: { "@id": organizationId },
+    publisher: { "@id": organizationId },
   };
 
   const headerContent = (

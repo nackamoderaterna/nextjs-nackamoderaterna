@@ -26,7 +26,7 @@ import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcr
 import { ContentHero } from "@/lib/components/shared/ContentHero";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
-import { siteUrl } from "@/lib/site";
+import { organizationId, siteUrl } from "@/lib/site";
 
 // Generate static params for all events at build time
 export async function generateStaticParams() {
@@ -154,16 +154,8 @@ export default async function EventPage({ params }: Props) {
       name: address || "Meddelas senare",
       address: address || "Meddelas senare",
     },
-    organizer: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-      url: siteUrl,
-    },
-    performer: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-      url: siteUrl,
-    },
+    organizer: { "@id": organizationId },
+    performer: { "@id": organizationId },
     offers: {
       "@type": "Offer",
       url: event.registrationUrl ?? `${siteUrl}${ROUTE_BASE.EVENTS}/${slug}`,

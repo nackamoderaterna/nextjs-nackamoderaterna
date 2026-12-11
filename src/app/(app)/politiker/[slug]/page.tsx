@@ -36,7 +36,7 @@ import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { Button } from "@/lib/components/ui/button";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
-import { siteUrl } from "@/lib/site";
+import { organizationId, siteUrl } from "@/lib/site";
 
 // Generate static params for all politicians at build time
 export async function generateStaticParams() {
@@ -146,10 +146,7 @@ export default async function PoliticianPage({
     name: politician.name,
     image: imageUrl,
     url: `${siteUrl}${ROUTE_BASE.POLITICIANS}/${slug}`,
-    worksFor: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-    },
+    memberOf: { "@id": organizationId },
   };
 
   return (

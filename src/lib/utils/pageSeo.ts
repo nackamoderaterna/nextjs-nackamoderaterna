@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { generateMetadata as generateBaseMetadata } from "./seo";
+import { generateMetadata as generateBaseMetadata, getGlobalSeoDefaults } from "./seo";
 import { buildImageUrl } from "@/lib/sanity/image";
 import type { PageData } from "@/lib/types/pages";
 import { portableTextToPlainText } from "./portableText";
@@ -26,10 +26,10 @@ function extractDescriptionFromBlocks(blocks: any[] | null = []): string | undef
  * Uses SEO data from Sanity if available, otherwise falls back to page title
  * and extracted description from blocks.
  */
-export function generatePageMetadata(
+export async function generatePageMetadata(
   page: PageData | null,
   defaultTitle?: string
-): Metadata {
+): Promise<Metadata> {
   if (!page) {
     return generateBaseMetadata({
       title: defaultTitle || "Sidan hittades inte",
@@ -53,7 +53,7 @@ export function generatePageMetadata(
     extractDescriptionFromBlocks(page.blocks) ||
     `Läs mer om ${pageTitle} på Nackamoderaterna`;
 
-  // Build image URL from SEO image or use undefined
+  // The page's SEO image, otherwise the site's default share image
   let imageUrl: string | undefined;
   if (page.seo?.image) {
     if (page.seo.image.url) {
@@ -65,6 +65,8 @@ export function generatePageMetadata(
       });
     }
   }
+
+  imageUrl ??= (await getGlobalSeoDefaults()).image;
 
   return generateBaseMetadata({
     title: seoTitle,

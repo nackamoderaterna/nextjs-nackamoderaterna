@@ -6,7 +6,17 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: NewsPageProps): Promise<Metadata> {
+  const { page } = await searchParams;
+  const pageNumber = Number(page);
+  // Each paginated page is its own canonical; filters are left out.
+  const url =
+    Number.isInteger(pageNumber) && pageNumber > 1
+      ? `/nyheter?page=${pageNumber}`
+      : "/nyheter";
+
   const [listing, defaults] = await Promise.all([
     sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "news" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
@@ -22,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     image: listing?.seo?.image?.url ?? defaults.image,
-    url: "/nyheter",
+    url,
   });
 }
 

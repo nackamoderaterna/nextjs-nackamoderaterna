@@ -85,7 +85,9 @@ export function generateMetadata({
       description,
       url: fullUrl,
       siteName,
-      images: imageUrl ? [{ url: imageUrl }] : undefined,
+      images: imageUrl
+        ? [{ url: imageUrl, width: 1200, height: 630, alt: fullTitle }]
+        : undefined,
       type,
       ...(publishedTime && { publishedTime }),
       ...(modifiedTime && { modifiedTime }),
