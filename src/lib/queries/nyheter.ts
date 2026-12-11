@@ -7,24 +7,25 @@ export const newsQuery = groq`
   slug.current == $slug
 ][0]{
   ...,
-  // Never send the password, and leave out the body and attachments of a
-  // protected article: they come from protectedNewsContentQuery after the
-  // password is checked.
+  // The protected part of an article lives in a hidden document
+  // ("protected.<id>") and comes from protectedNewsContentQuery after the
+  // password is checked. Only its attachment count is sent here.
   "isProtected": coalesce(isProtected, false),
-  "accessPassword": null,
-  "body": select(isProtected == true => null, body),
-  "documentCount": count(documents),
+  "protectedDocumentCount": select(
+    isProtected == true => coalesce(count(*[_id == "protected." + ^._id][0].documents), 0),
+    0
+  ),
   "mainImage": mainImage{
     ...,
     "dimensions": asset->metadata.dimensions
   },
   ${effectiveDate},
 
-  "documents": select(isProtected == true => null, documents[]{
+  "documents": documents[]{
     title,
     "url": file.asset->url,
     "originalFilename": file.asset->originalFilename
-  }),
+  },
 
   "referencedPoliticians": referencedPolitician[]->{
     _id,
@@ -72,26 +73,29 @@ export const newsQuery = groq`
 `;
 
 /**
- * The full content of a news article, password included. Only the unlock
- * server action and the protected media route may use this; never send its
- * result to the browser before checking the password.
+ * The protected part of a news article, password included. It is a hidden
+ * document ("protected.<news ID>") that only token requests can read. Only
+ * the unlock server action and the protected media route may use this; never
+ * send its result to the browser before checking the password.
  */
 export const protectedNewsContentQuery = groq`
 *[_type == "news" && slug.current == $slug][0]{
   _id,
   "isProtected": coalesce(isProtected, false),
-  accessPassword,
-  body[]{
-    ...,
-    _type == "image" => {
+  "protected": *[_id == "protected." + ^._id][0]{
+    password,
+    body[]{
       ...,
-      asset->{ _id, url, metadata{ dimensions } }
+      _type == "image" => {
+        ...,
+        asset->{ _id, url, metadata{ dimensions } }
+      }
+    },
+    documents[]{
+      _key,
+      title,
+      "asset": file.asset->{ _id, url, mimeType, originalFilename }
     }
-  },
-  documents[]{
-    _key,
-    title,
-    "asset": file.asset->{ _id, url, mimeType, originalFilename }
   }
 }
 `;

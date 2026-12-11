@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:devdata": "node scripts/with-dataset.mjs development next dev",
+    "studio": "sanity dev",
+    "studio:devdata": "node scripts/with-dataset.mjs development sanity dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

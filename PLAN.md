@@ -458,43 +458,36 @@ Done when: only one image hero component remains, and the home page, a landing p
 
 ## Human steps and rollout
 
-These steps need access to Sanity, Vercel or the client, so the agent doesn't do them. The dataset switch is the only step that can take the live site down, so it's rehearsed on `dev` first and can be undone in one click.
+These steps need access to Sanity, Vercel or the client, so the agent doesn't do them.
 
-**Before Phase 3**
+**Design change (December 2026):** the client's Sanity plan has no private datasets, so the datasets stay public. The protected part of an article now lives in a hidden `protectedNewsContent` document with the ID `protected.<news ID>`; Sanity never returns documents with a dot in the ID without a token. Text and password are hidden from the public API. Uploaded files and images are not: anyone querying the public API can list and download them. Their URLs never appear on the website. The client decides whether that is acceptable or whether to upgrade to a plan with private datasets.
+
+**Before merging**
 
 - [ ] Create a Viewer token in sanity.io/manage → API → Tokens. One token covers both datasets.
 - [ ] Generate a secret: `openssl rand -base64 32`.
 - [ ] Set `SANITY_API_READ_TOKEN` and `NEWS_ACCESS_SECRET` in `.env.local` and in Vercel for all environments. Neither may start with `NEXT_PUBLIC_`.
-
-**Rehearsal on `dev` (after Phase 3)**
-
-- [ ] Copy production into dev: `npx sanity dataset export production prod.tar.gz`, then `npx sanity dataset import prod.tar.gz dev --replace`.
-- [ ] Deploy the branch to a Vercel preview with `NEXT_PUBLIC_SANITY_DATASET=dev`.
-- [ ] Make `dev` private in sanity.io/manage → Datasets.
-- [ ] Check that the preview still loads pages with content. If content is missing, test whether the API CDN serves token requests for a private dataset; if not, set `useCdn: false` in `client.ts` (Next's fetch cache still applies).
-- [ ] Point a local Studio at `dev` by temporarily setting `dataset: "dev"` in `sanity.config.ts` (don't commit it) and running `npx sanity dev`. Protect a test article, then run the test checklist below on the preview.
+- [ ] Try the Studio flow against `development`: `npm run studio:devdata` and `npm run dev:devdata`. Protect an article, add protected content, publish, and run the test checklist below.
 
 **Production**
 
-- [ ] Ask the client whether anything else reads the Sanity dataset (another site, app, newsletter tool, automation). Anything without a token stops working when the dataset goes private.
+- [ ] Tell the client that protected PDFs and images can be found through the Sanity API by someone who looks for them, and let them decide about upgrading for private datasets.
 - [ ] Merge and deploy the site first.
-- [ ] Then deploy the Studio: `npx sanity deploy` from the repo root. In this order, an editor can't tick “Lösenordsskyddad” while the live site still shows the article to everyone.
-- [ ] Make `production` private. Immediately check the home page, news list, a normal article, a protected article, "load more" on `/evenemang`, search, and editing in the hosted Studio.
-- [ ] If anything breaks, set `production` back to public in sanity.io/manage. It takes effect at once, with no deploy.
-- [ ] Delete `dev`, or keep it private. A public `dev` with a copy of production would expose protected articles.
-- [ ] Add a Vercel Firewall rate-limit rule for POST requests to `/api/contact`, and optionally to `/nyheter/*` (the unlock action), if the Pro plan includes it. Otherwise note it for later.
-- [ ] Tell editors that the excerpt and main image of a protected article stay public, and that changing the password locks everyone out.
+- [ ] Then deploy the Studio: `npx sanity deploy` from the repo root. In this order, an editor can't tick “Lösenordsskyddad” while the live site doesn't support it.
+- [ ] If the client upgrades: make `production` private. Immediately check the home page, news list, a normal article, a protected article, "load more" on `/evenemang`, search, and editing in the hosted Studio. If anything breaks, set it back to public in sanity.io/manage; it takes effect at once.
+- [ ] Add a Vercel Firewall rate-limit rule for POST requests to `/api/contact`, and optionally to `/nyheter/*` (the unlock action), if the plan includes it. Otherwise note it for later.
+- [ ] Tell editors that the excerpt, main image and normal text of a protected article stay public, that protected text goes in the protected content, and that changing the password locks everyone out.
 
 **Test checklist for Phase 3**
 
 - [ ] An unprotected article looks and works exactly as before, including its documents.
-- [ ] A protected article's page source and RSC payload contain no body text, file URLs or password.
-- [ ] A GROQ query against the private dataset without a token returns nothing.
+- [ ] A protected article's page source and RSC payload contain no protected text, protected file URLs or password; its public text and public documents show as normal.
+- [ ] A GROQ query without a token returns no `protectedNewsContent` documents and no password.
 - [ ] A wrong password shows the error, keeps focus in the field, and shows the contact line on the second attempt.
 - [ ] The right password shows body, images and documents without a reload; a reload or a new visit opens the article without the form.
 - [ ] Changing the password in Studio locks the article again; unlocking one article doesn't unlock another.
 - [ ] The media route returns 401 without a cookie, 404 for an asset from another article, and streams a PDF over 5 MB.
-- [ ] Lock indicators show in the news list, NewsBlock, area and category pages, related lists, series sidebar and search.
+- [ ] Protected articles are missing from the news list, news blocks, area and category pages, related lists and search.
 - [ ] The protected article is missing from the sitemap and has `noindex`.
 - [ ] Local dev, a Vercel preview and production all fetch content with the token.
 

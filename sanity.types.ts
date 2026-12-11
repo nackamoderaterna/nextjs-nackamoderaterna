@@ -1056,6 +1056,63 @@ export type Namnd = {
   title?: string;
 };
 
+export type ProtectedNewsContent = {
+  _id: string;
+  _type: "protectedNewsContent";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  password?: string;
+  body?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  } | {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+    _key: string;
+  } | {
+    _key: string;
+  } & RichTextQuote | {
+    _key: string;
+  } & RichTextHighlightedLink>;
+  documents?: Array<{
+    title?: string;
+    file?: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+      };
+      media?: unknown;
+      _type: "file";
+    };
+    _key: string;
+  }>;
+};
+
 export type News = {
   _id: string;
   _type: "news";
@@ -1166,7 +1223,7 @@ export type News = {
   };
   dateOverride?: string;
   isProtected?: boolean;
-  accessPassword?: string;
+  protectedContent?: string;
 };
 
 export type ArticleSeries = {
@@ -1276,7 +1333,7 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = RichTextHighlightedLink | RichTextQuote | LucideIcon | ContentSettings | ContainerSettings | ThemeSettings | SocialLinks | PageHeader | PageModal | Seo | MenuItem | ButtonWithIcon | BlockHeading | BlockPoliticalIssues | BlockGeographicalAreas | BlockPoliticalAreas | BlockContact | BlockImageGallery | BlockQuote | BlockAccordion | BlockTwoColumn | BlockStats | BlockCta | BlockNews | BlockPolitician | BlockVideo | BlockImage | BlockText | GlobalSettings | SanityImageCrop | SanityImageHotspot | NavigationFooter | ListingPage | NavigationHeader | PoliticalIssue | Slug | NamndPosition | Event | EventType | Page | Politician | PoliticalArea | GeographicalArea | Namnd | News | ArticleSeries | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = RichTextHighlightedLink | RichTextQuote | LucideIcon | ContentSettings | ContainerSettings | ThemeSettings | SocialLinks | PageHeader | PageModal | Seo | MenuItem | ButtonWithIcon | BlockHeading | BlockPoliticalIssues | BlockGeographicalAreas | BlockPoliticalAreas | BlockContact | BlockImageGallery | BlockQuote | BlockAccordion | BlockTwoColumn | BlockStats | BlockCta | BlockNews | BlockPolitician | BlockVideo | BlockImage | BlockText | GlobalSettings | SanityImageCrop | SanityImageHotspot | NavigationFooter | ListingPage | NavigationHeader | PoliticalIssue | Slug | NamndPosition | Event | EventType | Page | Politician | PoliticalArea | GeographicalArea | Namnd | ProtectedNewsContent | News | ArticleSeries | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./src/app/(app)/not-found.tsx
 // Variable: kommunalradQuery
@@ -1796,7 +1853,7 @@ export type NavigationQueryResult = {
       };
       dateOverride?: string;
       isProtected?: boolean;
-      accessPassword?: string;
+      protectedContent?: string;
       name: null;
     } | {
       _id: string;
@@ -2193,7 +2250,7 @@ export type NavigationQueryResult = {
         };
         dateOverride?: string;
         isProtected?: boolean;
-        accessPassword?: string;
+        protectedContent?: string;
         name: null;
       } | {
         _id: string;
@@ -2607,7 +2664,7 @@ export type FooterQueryResult = {
         };
         dateOverride?: string;
         isProtected?: boolean;
-        accessPassword?: string;
+        protectedContent?: string;
         name: null;
       } | {
         _id: string;
@@ -2847,7 +2904,7 @@ export type FooterQueryResult = {
 
 // Source: ./src/lib/queries/nyheter.ts
 // Variable: newsQuery
-// Query: *[  _type == "news" &&  slug.current == $slug][0]{  ...,  // Never send the password, and leave out the body and attachments of a  // protected article: they come from protectedNewsContentQuery after the  // password is checked.  "isProtected": coalesce(isProtected, false),  "accessPassword": null,  "body": select(isProtected == true => null, body),  "documentCount": count(documents),  "mainImage": mainImage{    ...,    "dimensions": asset->metadata.dimensions  },  "effectiveDate": coalesce(dateOverride, _createdAt),  "documents": select(isProtected == true => null, documents[]{    title,    "url": file.asset->url,    "originalFilename": file.asset->originalFilename  }),  "referencedPoliticians": referencedPolitician[]->{    _id,    name,    slug,    image{ ..., hotspot, crop }  },  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "geographicalAreas": geographicalAreas[]->{    _id,    name,    slug,    image{ ..., hotspot, crop }  },  "politicalIssues": politicalIssues[]->{    _id,    question,    slug  },  "series": articleSeries->{    _id,    title,    slug,    description  },  "seriesNews": *[    _type == "news"    && defined(^.articleSeries._ref)    && references(^.articleSeries._ref)    && (isProtected != true || _id == ^._id)  ] | order(coalesce(dateOverride, _createdAt) desc) {   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },  "relatedByPoliticalArea": *[    _type == "news"    && defined(^.politicalAreas[0]._ref)    && references(^.politicalAreas[0]._ref)    && slug.current != ^.slug.current    && isProtected != true  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] {   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } }}
+// Query: *[  _type == "news" &&  slug.current == $slug][0]{  ...,  // The protected part of an article lives in a hidden document  // ("protected.<id>") and comes from protectedNewsContentQuery after the  // password is checked. Only its attachment count is sent here.  "isProtected": coalesce(isProtected, false),  "protectedDocumentCount": select(    isProtected == true => coalesce(count(*[_id == "protected." + ^._id][0].documents), 0),    0  ),  "mainImage": mainImage{    ...,    "dimensions": asset->metadata.dimensions  },  "effectiveDate": coalesce(dateOverride, _createdAt),  "documents": documents[]{    title,    "url": file.asset->url,    "originalFilename": file.asset->originalFilename  },  "referencedPoliticians": referencedPolitician[]->{    _id,    name,    slug,    image{ ..., hotspot, crop }  },  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "geographicalAreas": geographicalAreas[]->{    _id,    name,    slug,    image{ ..., hotspot, crop }  },  "politicalIssues": politicalIssues[]->{    _id,    question,    slug  },  "series": articleSeries->{    _id,    title,    slug,    description  },  "seriesNews": *[    _type == "news"    && defined(^.articleSeries._ref)    && references(^.articleSeries._ref)    && (isProtected != true || _id == ^._id)  ] | order(coalesce(dateOverride, _createdAt) desc) {   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },  "relatedByPoliticalArea": *[    _type == "news"    && defined(^.politicalAreas[0]._ref)    && references(^.politicalAreas[0]._ref)    && slug.current != ^.slug.current    && isProtected != true  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] {   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } }}
 export type NewsQueryResult = {
   _id: string;
   _type: "news";
@@ -2858,7 +2915,7 @@ export type NewsQueryResult = {
   slug?: Slug;
   variant?: "debate" | "default" | "pressrelease";
   excerpt?: string;
-  body: Array<{
+  body?: Array<{
     _key: string;
   } & RichTextHighlightedLink | {
     _key: string;
@@ -2891,7 +2948,7 @@ export type NewsQueryResult = {
     crop?: SanityImageCrop;
     _type: "image";
     _key: string;
-  }> | null;
+  }>;
   mainImage: {
     asset?: {
       _ref: string;
@@ -2959,8 +3016,8 @@ export type NewsQueryResult = {
   };
   dateOverride?: string;
   isProtected: boolean | false;
-  accessPassword: null;
-  documentCount: number | null;
+  protectedContent?: string;
+  protectedDocumentCount: number | 0;
   effectiveDate: string;
   referencedPoliticians: Array<{
     _id: string;
@@ -3061,66 +3118,129 @@ export type NewsQueryResult = {
   }>;
 } | null;
 // Variable: protectedNewsContentQuery
-// Query: *[_type == "news" && slug.current == $slug][0]{  _id,  "isProtected": coalesce(isProtected, false),  accessPassword,  body[]{    ...,    _type == "image" => {      ...,      asset->{ _id, url, metadata{ dimensions } }    }  },  documents[]{    _key,    title,    "asset": file.asset->{ _id, url, mimeType, originalFilename }  }}
+// Query: *[_type == "news" && slug.current == $slug][0]{  _id,  "isProtected": coalesce(isProtected, false),  "protected": *[_id == "protected." + ^._id][0]{    password,    body[]{      ...,      _type == "image" => {        ...,        asset->{ _id, url, metadata{ dimensions } }      }    },    documents[]{      _key,      title,      "asset": file.asset->{ _id, url, mimeType, originalFilename }    }  }}
 export type ProtectedNewsContentQueryResult = {
   _id: string;
   isProtected: boolean | false;
-  accessPassword: string | null;
-  body: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
+  protected: {
+    password: null;
+    body: null;
+    documents: null;
   } | {
-    asset: {
-      _id: string;
-      url: string | null;
-      metadata: {
-        dimensions: SanityImageDimensions | null;
+    password: null;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    } | {
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
       } | null;
-    } | null;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-    _key: string;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+      _key: string;
+    } | {
+      _key: string;
+      _type: "richTextHighlightedLink";
+      title?: string;
+      description?: string;
+      linkText?: string;
+      linkUrl?: string;
+    } | {
+      _key: string;
+      _type: "richTextQuote";
+      quote?: string;
+      name?: string;
+      title?: string;
+      link?: string;
+    }> | null;
+    documents: Array<{
+      _key: string;
+      title: string | null;
+      asset: {
+        _id: string;
+        url: string | null;
+        mimeType: string | null;
+        originalFilename: string | null;
+      } | null;
+    }> | null;
   } | {
-    _key: string;
-    _type: "richTextHighlightedLink";
-    title?: string;
-    description?: string;
-    linkText?: string;
-    linkUrl?: string;
-  } | {
-    _key: string;
-    _type: "richTextQuote";
-    quote?: string;
-    name?: string;
-    title?: string;
-    link?: string;
-  }> | null;
-  documents: Array<{
-    _key: string;
-    title: string | null;
-    asset: {
-      _id: string;
-      url: string | null;
-      mimeType: string | null;
-      originalFilename: string | null;
-    } | null;
-  }> | null;
+    password: string | null;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    } | {
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+      _key: string;
+    } | {
+      _key: string;
+      _type: "richTextHighlightedLink";
+      title?: string;
+      description?: string;
+      linkText?: string;
+      linkUrl?: string;
+    } | {
+      _key: string;
+      _type: "richTextQuote";
+      quote?: string;
+      name?: string;
+      title?: string;
+      link?: string;
+    }> | null;
+    documents: Array<{
+      _key: string;
+      title: string | null;
+      asset: {
+        _id: string;
+        url: string | null;
+        mimeType: string | null;
+        originalFilename: string | null;
+      } | null;
+    }> | null;
+  } | null;
 } | null;
 // Variable: readMoreNewsQuery
 // Query: *[  _type == "news"  && slug.current != $slug  && isProtected != true] | order(select(count(politicalAreas[_ref in $areaIds]) > 0 => 1, 0) desc, coalesce(dateOverride, _createdAt) desc)[0...3] {    _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug }}
@@ -3224,7 +3344,7 @@ export type AllPoliticalAreasQueryResult = Array<{
 
 // Source: ./src/lib/queries/pages.ts
 // Variable: pageBySlugQuery
-// Query: *[_type == "page" && slug.current == $slug][0] {  _id,  title,  slug,  pageHeader{    header,    description,    image{      ...,      hotspot,      crop,      "url": asset->url    },    imageHeight,    overlayOpacity,    ctaButton{      label,      linkType,      href,      externalUrl,      icon{ name }    }  },  seo{    title,    description,    keywords,    image{      ...,      hotspot,      crop,      "url": asset->url    }  },  pageModal{    enabled,    onLoadDelayMs,    frequency,    storageKey,    title,    content,    primaryButton{      label,      href    },    secondaryButton{      label,      href    }  },  blocks[] {    ...,    // POLITICAN START    _type == "block.politician" => {      mode,      "items": select(        mode == "kommunalrad" =>          *[_type == "politician" && kommunalrad.active == true] | order(name asc){            _id,            name,            slug,            image{ ..., hotspot, crop },            kommunalrad,            email,            phone,            "livingArea": livingArea->{ _id, name, slug }          },        items[] {          "politician": politician->{            _id,            name,            slug,            image{ ..., hotspot, crop },            kommunalrad,            email,            phone,            "livingArea": livingArea->{ _id, name, slug }          },          titleOverride        }      )    },    // POLITICIAN END    // NEWS START    _type == "block.news" => {    heading{ title, subtitle, anchorId },    viewAllLink,    mode,    politicalArea,    geographicArea,    items[]->{      _id,      title,      excerpt,      publishedAt,      slug,      mainImage{        ...,        hotspot,        crop,        "url": asset->url      }    },    // Resolved items depending on mode (limit: 10)    "resolvedItems": select(      // MANUAL      mode == "manual" => (items[]->[isProtected != true]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } })[0...10],      // LATEST      mode == "latest" => *[_type == "news" && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // BY POLITICAL AREA      mode == "politics" && defined(politicalArea) => *[_type == "news" && references(^.politicalArea._ref) && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // BY GEOGRAPHIC AREA      mode == "area" && defined(geographicArea) => *[_type == "news" && references(^.geographicArea._ref) && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // DEFAULT → empty array       *[_type == "news" && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },    )  },    // IMAGE GALLERY START    _type == "block.imageGallery" => {      heading{ title, subtitle, anchorId },      columns,      aspectRatio,      images[]{        _key,        asset,        "dimensions": asset->metadata.dimensions,        alt,        caption,        aspectRatio,        hotspot,        crop      }    },    // IMAGE GALLERY END    // POLITICAL AREAS START    _type == "block.politicalAreas" => {      heading{ title, subtitle, anchorId },      "items": items[]->{ _id, name, slug, icon{ name } }    },    // POLITICAL AREAS END    // GEOGRAPHICAL AREAS START    _type == "block.geographicalAreas" => {      heading{ title, subtitle, anchorId },      "items": items[]->{        _id,        name,        slug,        image{ ..., hotspot, crop }      }    },    // GEOGRAPHICAL AREAS END    // POLITICAL ISSUES START    _type == "block.politicalIssues" => {      heading{ title, subtitle, anchorId },      mode,      politicalArea,      filter,      limit,      "items": items[]->{        _id,        question,        description,        slug,        featured,        fulfilled,        "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },        "geographicalAreas": geographicalAreas[]->{          _id,          name,          slug        }      }    },    // POLITICAL ISSUES END  }}
+// Query: *[_type == "page" && slug.current == $slug][0] {  _id,  title,  slug,  pageHeader{    header,    description,    image{      ...,      hotspot,      crop,      "url": asset->url    },    imageHeight,    overlayOpacity,    ctaButton{      label,      linkType,      href,      externalUrl,      icon{ name }    }  },  seo{    title,    description,    keywords,    image{      ...,      hotspot,      crop,      "url": asset->url    }  },  pageModal{    enabled,    onLoadDelayMs,    frequency,    storageKey,    title,    content,    primaryButton{      label,      href    },    secondaryButton{      label,      href    }  },  blocks[] {    ...,    // POLITICAN START    _type == "block.politician" => {      mode,      "items": select(        mode == "kommunalrad" =>          *[_type == "politician" && kommunalrad.active == true] | order(name asc){            _id,            name,            slug,            image{ ..., hotspot, crop },            kommunalrad,            email,            phone,            "livingArea": livingArea->{ _id, name, slug }          },        items[] {          "politician": politician->{            _id,            name,            slug,            image{ ..., hotspot, crop },            kommunalrad,            email,            phone,            "livingArea": livingArea->{ _id, name, slug }          },          titleOverride        }      )    },    // POLITICIAN END    // NEWS START    _type == "block.news" => {    heading{ title, subtitle, anchorId },    viewAllLink,    mode,    politicalArea,    geographicArea,    items[]->{      _id,      title,      excerpt,      publishedAt,      slug,      mainImage{        ...,        hotspot,        crop,        "url": asset->url      }    },    // Resolved items depending on mode (limit: 10)    "resolvedItems": select(      // MANUAL      mode == "manual" => ((items[]->)[isProtected != true]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } })[0...10],      // LATEST      mode == "latest" => *[_type == "news" && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // BY POLITICAL AREA      mode == "politics" && defined(politicalArea) => *[_type == "news" && references(^.politicalArea._ref) && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // BY GEOGRAPHIC AREA      mode == "area" && defined(geographicArea) => *[_type == "news" && references(^.geographicArea._ref) && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },      // DEFAULT → empty array       *[_type == "news" && isProtected != true]        | order(coalesce(dateOverride, _createdAt) desc)        [0...10]{   _id,  title,  slug,  excerpt,  variant,  mainImage{ ..., hotspot, crop },  dateOverride,  _createdAt,  "effectiveDate": coalesce(dateOverride, _createdAt),  "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },  "series": articleSeries->{ _id, title, slug } },    )  },    // IMAGE GALLERY START    _type == "block.imageGallery" => {      heading{ title, subtitle, anchorId },      columns,      aspectRatio,      images[]{        _key,        asset,        "dimensions": asset->metadata.dimensions,        alt,        caption,        aspectRatio,        hotspot,        crop      }    },    // IMAGE GALLERY END    // POLITICAL AREAS START    _type == "block.politicalAreas" => {      heading{ title, subtitle, anchorId },      "items": items[]->{ _id, name, slug, icon{ name } }    },    // POLITICAL AREAS END    // GEOGRAPHICAL AREAS START    _type == "block.geographicalAreas" => {      heading{ title, subtitle, anchorId },      "items": items[]->{        _id,        name,        slug,        image{ ..., hotspot, crop }      }    },    // GEOGRAPHICAL AREAS END    // POLITICAL ISSUES START    _type == "block.politicalIssues" => {      heading{ title, subtitle, anchorId },      mode,      politicalArea,      filter,      limit,      "items": items[]->{        _id,        question,        description,        slug,        featured,        fulfilled,        "politicalAreas": politicalAreas[]->{ _id, name, slug, icon{ name } },        "geographicalAreas": geographicalAreas[]->{          _id,          name,          slug        }      }    },    // POLITICAL ISSUES END  }}
 export type PageBySlugQueryResult = {
   _id: string;
   title: string | null;
@@ -4615,13 +4735,13 @@ declare module "@sanity/client" {
     "\n  *[_type == \"globalSettings\"][0] {\n    companyName,\n    logo,\n    bliMedlemUrl,\n    mainNavigation[] {\n      title,\n      linkType,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      },\n      url,\n      children[] {\n        title,\n        linkType,\n        staticRoute,\n        \"internalLink\": internalLink-> {\n          _type,\n          \"slug\": slug.current,\n          title,\n          name\n        },\n        url\n      }\n    },\n    contactInfo,\n    pressContactInfo,\n    postAddress,\n    visitingAddress,\n    socialLinks,\n    seo{\n      title,\n      description,\n      keywords,\n      image{\n        ...,\n        hotspot,\n        crop,\n        \"url\": asset->url\n      }\n    },\n    \"handlingsprogram\": handlingsprogram {\n      ...,\n      \"url\": asset->url,\n      \"originalFilename\": asset->originalFilename\n    }\n  }\n": GlobalSettingsQueryResult;
     "*[_id == \"navigationHeader\"][0] {\n  _id,\n  title,\n  customMenuItems[] {\n    title,\n    linkType,\n    staticRoute,\n    \"internalLink\": internalLink-> {\n      ...,\n      _type,\n      \"slug\": slug.current,\n      title,\n      name\n    },\n    url,\n    children[] {\n      ...,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        ...,\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      }\n    }\n  }\n}": NavigationQueryResult;
     "*[_id == \"navigationFooter\"][0] {\n  _id,\n  columns[] {\n    title,\n    items[] {\n      title,\n      linkType,\n      staticRoute,\n      \"internalLink\": internalLink-> {\n        ...,\n        _type,\n        \"slug\": slug.current,\n        title,\n        name\n      },\n      url\n    }\n  },\n  footerText,\n  legalText\n}": FooterQueryResult;
-    "\n*[\n  _type == \"news\" &&\n  slug.current == $slug\n][0]{\n  ...,\n  // Never send the password, and leave out the body and attachments of a\n  // protected article: they come from protectedNewsContentQuery after the\n  // password is checked.\n  \"isProtected\": coalesce(isProtected, false),\n  \"accessPassword\": null,\n  \"body\": select(isProtected == true => null, body),\n  \"documentCount\": count(documents),\n  \"mainImage\": mainImage{\n    ...,\n    \"dimensions\": asset->metadata.dimensions\n  },\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n\n  \"documents\": select(isProtected == true => null, documents[]{\n    title,\n    \"url\": file.asset->url,\n    \"originalFilename\": file.asset->originalFilename\n  }),\n\n  \"referencedPoliticians\": referencedPolitician[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n\n  \"geographicalAreas\": geographicalAreas[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalIssues\": politicalIssues[]->{\n    _id,\n    question,\n    slug\n  },\n\n  \"series\": articleSeries->{\n    _id,\n    title,\n    slug,\n    description\n  },\n  \"seriesNews\": *[\n    _type == \"news\"\n    && defined(^.articleSeries._ref)\n    && references(^.articleSeries._ref)\n    && (isProtected != true || _id == ^._id)\n  ] | order(coalesce(dateOverride, _createdAt) desc) { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n  \"relatedByPoliticalArea\": *[\n    _type == \"news\"\n    && defined(^.politicalAreas[0]._ref)\n    && references(^.politicalAreas[0]._ref)\n    && slug.current != ^.slug.current\n    && isProtected != true\n  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n }\n}\n": NewsQueryResult;
-    "\n*[_type == \"news\" && slug.current == $slug][0]{\n  _id,\n  \"isProtected\": coalesce(isProtected, false),\n  accessPassword,\n  body[]{\n    ...,\n    _type == \"image\" => {\n      ...,\n      asset->{ _id, url, metadata{ dimensions } }\n    }\n  },\n  documents[]{\n    _key,\n    title,\n    \"asset\": file.asset->{ _id, url, mimeType, originalFilename }\n  }\n}\n": ProtectedNewsContentQueryResult;
+    "\n*[\n  _type == \"news\" &&\n  slug.current == $slug\n][0]{\n  ...,\n  // The protected part of an article lives in a hidden document\n  // (\"protected.<id>\") and comes from protectedNewsContentQuery after the\n  // password is checked. Only its attachment count is sent here.\n  \"isProtected\": coalesce(isProtected, false),\n  \"protectedDocumentCount\": select(\n    isProtected == true => coalesce(count(*[_id == \"protected.\" + ^._id][0].documents), 0),\n    0\n  ),\n  \"mainImage\": mainImage{\n    ...,\n    \"dimensions\": asset->metadata.dimensions\n  },\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n\n  \"documents\": documents[]{\n    title,\n    \"url\": file.asset->url,\n    \"originalFilename\": file.asset->originalFilename\n  },\n\n  \"referencedPoliticians\": referencedPolitician[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n\n  \"geographicalAreas\": geographicalAreas[]->{\n    _id,\n    name,\n    slug,\n    image{ ..., hotspot, crop }\n  },\n\n  \"politicalIssues\": politicalIssues[]->{\n    _id,\n    question,\n    slug\n  },\n\n  \"series\": articleSeries->{\n    _id,\n    title,\n    slug,\n    description\n  },\n  \"seriesNews\": *[\n    _type == \"news\"\n    && defined(^.articleSeries._ref)\n    && references(^.articleSeries._ref)\n    && (isProtected != true || _id == ^._id)\n  ] | order(coalesce(dateOverride, _createdAt) desc) { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n  \"relatedByPoliticalArea\": *[\n    _type == \"news\"\n    && defined(^.politicalAreas[0]._ref)\n    && references(^.politicalAreas[0]._ref)\n    && slug.current != ^.slug.current\n    && isProtected != true\n  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n }\n}\n": NewsQueryResult;
+    "\n*[_type == \"news\" && slug.current == $slug][0]{\n  _id,\n  \"isProtected\": coalesce(isProtected, false),\n  \"protected\": *[_id == \"protected.\" + ^._id][0]{\n    password,\n    body[]{\n      ...,\n      _type == \"image\" => {\n        ...,\n        asset->{ _id, url, metadata{ dimensions } }\n      }\n    },\n    documents[]{\n      _key,\n      title,\n      \"asset\": file.asset->{ _id, url, mimeType, originalFilename }\n    }\n  }\n}\n": ProtectedNewsContentQueryResult;
     "\n*[\n  _type == \"news\"\n  && slug.current != $slug\n  && isProtected != true\n] | order(select(count(politicalAreas[_ref in $areaIds]) > 0 => 1, 0) desc, coalesce(dateOverride, _createdAt) desc)[0...3] {\n  \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n\n}\n": ReadMoreNewsQueryResult;
     "*[_type == \"news\" && defined(slug.current)] {\n  \"slug\": slug.current,\n  \"isProtected\": coalesce(isProtected, false),\n  \"lastModified\": _updatedAt\n}": AllNewsSlugsQueryResult;
     "{\n  \"items\": *[\n    _type == \"news\"\n    && ($areaSlug == null || $areaSlug == \"\" || $areaSlug in politicalAreas[]->slug.current)\n    && ($variant == null || variant == $variant)\n    && isProtected != true\n  ] | order(coalesce(dateOverride, _createdAt) desc)[$start...$end] { \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n  \"total\": count(*[\n    _type == \"news\"\n    && ($areaSlug == null || $areaSlug == \"\" || $areaSlug in politicalAreas[]->slug.current)\n    && ($variant == null || variant == $variant)\n    && isProtected != true\n  ])\n}": NewsListPaginatedQueryResult;
     "\n  *[_type == \"politicalArea\"] | order(name asc) {\n    _id,\n    name,\n    slug,\n    title,\n    icon{ name }\n  }\n": AllPoliticalAreasQueryResult;
-    "*[_type == \"page\" && slug.current == $slug][0] {\n  _id,\n  title,\n  slug,\n  pageHeader{\n    header,\n    description,\n    image{\n      ...,\n      hotspot,\n      crop,\n      \"url\": asset->url\n    },\n    imageHeight,\n    overlayOpacity,\n    ctaButton{\n      label,\n      linkType,\n      href,\n      externalUrl,\n      icon{ name }\n    }\n  },\n  seo{\n    title,\n    description,\n    keywords,\n    image{\n      ...,\n      hotspot,\n      crop,\n      \"url\": asset->url\n    }\n  },\n  pageModal{\n    enabled,\n    onLoadDelayMs,\n    frequency,\n    storageKey,\n    title,\n    content,\n    primaryButton{\n      label,\n      href\n    },\n    secondaryButton{\n      label,\n      href\n    }\n  },\n  blocks[] {\n    ...,\n    // POLITICAN START\n    _type == \"block.politician\" => {\n      mode,\n      \"items\": select(\n        mode == \"kommunalrad\" =>\n          *[_type == \"politician\" && kommunalrad.active == true] | order(name asc){\n            _id,\n            name,\n            slug,\n            image{ ..., hotspot, crop },\n            kommunalrad,\n            email,\n            phone,\n            \"livingArea\": livingArea->{ _id, name, slug }\n          },\n        items[] {\n          \"politician\": politician->{\n            _id,\n            name,\n            slug,\n            image{ ..., hotspot, crop },\n            kommunalrad,\n            email,\n            phone,\n            \"livingArea\": livingArea->{ _id, name, slug }\n          },\n          titleOverride\n        }\n      )\n    },\n    // POLITICIAN END\n    // NEWS START\n    _type == \"block.news\" => {\n    heading{ title, subtitle, anchorId },\n    viewAllLink,\n    mode,\n    politicalArea,\n    geographicArea,\n    items[]->{\n      _id,\n      title,\n      excerpt,\n      publishedAt,\n      slug,\n      mainImage{\n        ...,\n        hotspot,\n        crop,\n        \"url\": asset->url\n      }\n    },\n\n    // Resolved items depending on mode (limit: 10)\n    \"resolvedItems\": select(\n      // MANUAL\n      mode == \"manual\" => (items[]->[isProtected != true]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n })[0...10],\n\n      // LATEST\n      mode == \"latest\" => *[_type == \"news\" && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // BY POLITICAL AREA\n      mode == \"politics\" && defined(politicalArea) => *[_type == \"news\" && references(^.politicalArea._ref) && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // BY GEOGRAPHIC AREA\n      mode == \"area\" && defined(geographicArea) => *[_type == \"news\" && references(^.geographicArea._ref) && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // DEFAULT \u2192 empty array\n       *[_type == \"news\" && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n    )\n  },\n    // IMAGE GALLERY START\n    _type == \"block.imageGallery\" => {\n      heading{ title, subtitle, anchorId },\n      columns,\n      aspectRatio,\n      images[]{\n        _key,\n        asset,\n        \"dimensions\": asset->metadata.dimensions,\n        alt,\n        caption,\n        aspectRatio,\n        hotspot,\n        crop\n      }\n    },\n    // IMAGE GALLERY END\n    // POLITICAL AREAS START\n    _type == \"block.politicalAreas\" => {\n      heading{ title, subtitle, anchorId },\n      \"items\": items[]->{ _id, name, slug, icon{ name } }\n    },\n    // POLITICAL AREAS END\n    // GEOGRAPHICAL AREAS START\n    _type == \"block.geographicalAreas\" => {\n      heading{ title, subtitle, anchorId },\n      \"items\": items[]->{\n        _id,\n        name,\n        slug,\n        image{ ..., hotspot, crop }\n      }\n    },\n    // GEOGRAPHICAL AREAS END\n    // POLITICAL ISSUES START\n    _type == \"block.politicalIssues\" => {\n      heading{ title, subtitle, anchorId },\n      mode,\n      politicalArea,\n      filter,\n      limit,\n      \"items\": items[]->{\n        _id,\n        question,\n        description,\n        slug,\n        featured,\n        fulfilled,\n        \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n        \"geographicalAreas\": geographicalAreas[]->{\n          _id,\n          name,\n          slug\n        }\n      }\n    },\n    // POLITICAL ISSUES END\n  }\n}": PageBySlugQueryResult;
+    "*[_type == \"page\" && slug.current == $slug][0] {\n  _id,\n  title,\n  slug,\n  pageHeader{\n    header,\n    description,\n    image{\n      ...,\n      hotspot,\n      crop,\n      \"url\": asset->url\n    },\n    imageHeight,\n    overlayOpacity,\n    ctaButton{\n      label,\n      linkType,\n      href,\n      externalUrl,\n      icon{ name }\n    }\n  },\n  seo{\n    title,\n    description,\n    keywords,\n    image{\n      ...,\n      hotspot,\n      crop,\n      \"url\": asset->url\n    }\n  },\n  pageModal{\n    enabled,\n    onLoadDelayMs,\n    frequency,\n    storageKey,\n    title,\n    content,\n    primaryButton{\n      label,\n      href\n    },\n    secondaryButton{\n      label,\n      href\n    }\n  },\n  blocks[] {\n    ...,\n    // POLITICAN START\n    _type == \"block.politician\" => {\n      mode,\n      \"items\": select(\n        mode == \"kommunalrad\" =>\n          *[_type == \"politician\" && kommunalrad.active == true] | order(name asc){\n            _id,\n            name,\n            slug,\n            image{ ..., hotspot, crop },\n            kommunalrad,\n            email,\n            phone,\n            \"livingArea\": livingArea->{ _id, name, slug }\n          },\n        items[] {\n          \"politician\": politician->{\n            _id,\n            name,\n            slug,\n            image{ ..., hotspot, crop },\n            kommunalrad,\n            email,\n            phone,\n            \"livingArea\": livingArea->{ _id, name, slug }\n          },\n          titleOverride\n        }\n      )\n    },\n    // POLITICIAN END\n    // NEWS START\n    _type == \"block.news\" => {\n    heading{ title, subtitle, anchorId },\n    viewAllLink,\n    mode,\n    politicalArea,\n    geographicArea,\n    items[]->{\n      _id,\n      title,\n      excerpt,\n      publishedAt,\n      slug,\n      mainImage{\n        ...,\n        hotspot,\n        crop,\n        \"url\": asset->url\n      }\n    },\n\n    // Resolved items depending on mode (limit: 10)\n    \"resolvedItems\": select(\n      // MANUAL\n      mode == \"manual\" => ((items[]->)[isProtected != true]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n })[0...10],\n\n      // LATEST\n      mode == \"latest\" => *[_type == \"news\" && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // BY POLITICAL AREA\n      mode == \"politics\" && defined(politicalArea) => *[_type == \"news\" && references(^.politicalArea._ref) && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // BY GEOGRAPHIC AREA\n      mode == \"area\" && defined(geographicArea) => *[_type == \"news\" && references(^.geographicArea._ref) && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n\n      // DEFAULT \u2192 empty array\n       *[_type == \"news\" && isProtected != true]\n        | order(coalesce(dateOverride, _createdAt) desc)\n        [0...10]{ \n  _id,\n  title,\n  slug,\n  excerpt,\n  variant,\n  mainImage{ ..., hotspot, crop },\n  dateOverride,\n  _createdAt,\n  \"effectiveDate\": coalesce(dateOverride, _createdAt),\n  \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n  \"series\": articleSeries->{ _id, title, slug }\n },\n    )\n  },\n    // IMAGE GALLERY START\n    _type == \"block.imageGallery\" => {\n      heading{ title, subtitle, anchorId },\n      columns,\n      aspectRatio,\n      images[]{\n        _key,\n        asset,\n        \"dimensions\": asset->metadata.dimensions,\n        alt,\n        caption,\n        aspectRatio,\n        hotspot,\n        crop\n      }\n    },\n    // IMAGE GALLERY END\n    // POLITICAL AREAS START\n    _type == \"block.politicalAreas\" => {\n      heading{ title, subtitle, anchorId },\n      \"items\": items[]->{ _id, name, slug, icon{ name } }\n    },\n    // POLITICAL AREAS END\n    // GEOGRAPHICAL AREAS START\n    _type == \"block.geographicalAreas\" => {\n      heading{ title, subtitle, anchorId },\n      \"items\": items[]->{\n        _id,\n        name,\n        slug,\n        image{ ..., hotspot, crop }\n      }\n    },\n    // GEOGRAPHICAL AREAS END\n    // POLITICAL ISSUES START\n    _type == \"block.politicalIssues\" => {\n      heading{ title, subtitle, anchorId },\n      mode,\n      politicalArea,\n      filter,\n      limit,\n      \"items\": items[]->{\n        _id,\n        question,\n        description,\n        slug,\n        featured,\n        fulfilled,\n        \"politicalAreas\": politicalAreas[]->{ _id, name, slug, icon{ name } },\n        \"geographicalAreas\": geographicalAreas[]->{\n          _id,\n          name,\n          slug\n        }\n      }\n    },\n    // POLITICAL ISSUES END\n  }\n}": PageBySlugQueryResult;
     "*[_type == \"page\" && defined(slug.current) && slug.current != \"hem\"] {\n  \"slug\": slug.current\n}": AllPageSlugsQueryResult;
     "*[_type == \"listingPage\" && key == $key][0]{\n  _id,\n  key,\n  title,\n  intro,\n  sectionTitles,\n  seo{\n    title,\n    description,\n    image{\n      ...,\n      hotspot,\n      crop,\n      \"url\": asset->url\n    }\n  }\n}": ListingPageByKeyQueryResult;
     "*[_type == \"politician\" && defined(slug.current)] {\n  \"slug\": slug.current,\n  \"lastModified\": _updatedAt\n}": AllPoliticianSlugsQueryResult;

@@ -9,7 +9,13 @@ import { useProtectedArticle } from "./ProtectedArticleContext";
  * The sidebar's attachments for a protected article: a count while locked,
  * download links (through the media route) once unlocked.
  */
-export function ProtectedDocuments({ documentCount }: { documentCount: number }) {
+export function ProtectedDocuments({
+  documentCount,
+  heading,
+}: {
+  documentCount: number;
+  heading: string;
+}) {
   const { status, content } = useProtectedArticle();
 
   if (documentCount === 0) return null;
@@ -17,7 +23,7 @@ export function ProtectedDocuments({ documentCount }: { documentCount: number })
   if (status === "unlocked" && content) {
     if (content.documents.length === 0) return null;
     return (
-      <Sidebar heading="Dokument">
+      <Sidebar heading={heading}>
         <SidebarList>
           {content.documents.map((doc) => (
             <SidebarListItem
@@ -35,7 +41,7 @@ export function ProtectedDocuments({ documentCount }: { documentCount: number })
   }
 
   return (
-    <Sidebar heading="Dokument">
+    <Sidebar heading={heading}>
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <Lock className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
         <span>

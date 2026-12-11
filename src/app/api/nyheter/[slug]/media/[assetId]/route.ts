@@ -15,9 +15,11 @@ type Asset = {
 type Content = {
   _id: string;
   isProtected: boolean;
-  accessPassword?: string | null;
-  body?: Array<{ _type: string; asset?: Asset | null }> | null;
-  documents?: Array<{ asset?: Asset | null }> | null;
+  protected: {
+    password?: string | null;
+    body?: Array<{ _type: string; asset?: Asset | null }> | null;
+    documents?: Array<{ asset?: Asset | null }> | null;
+  } | null;
 };
 
 /** Image parameters passed on to Sanity's CDN. */
@@ -45,19 +47,21 @@ export async function GET(
     { slug },
     { cache: "no-store" },
   );
-  if (!content?.isProtected || !content.accessPassword) return notFound();
+  const part = content?.isProtected ? content.protected : null;
+  if (!content || !part?.password) return notFound();
 
-  if (!(await hasAccess(content._id, content.accessPassword))) {
+  if (!(await hasAccess(content._id, part.password))) {
     return new Response("Lösenord krävs", {
       status: 401,
       headers: { "Cache-Control": "private, no-store" },
     });
   }
 
-  const images = (content.body ?? [])
+  // Only assets of the protected part: public ones use Sanity's CDN directly.
+  const images = (part.body ?? [])
     .filter((block) => block._type === "image")
     .map((block) => block.asset);
-  const files = (content.documents ?? []).map((doc) => doc.asset);
+  const files = (part.documents ?? []).map((doc) => doc.asset);
   const image = images.find((asset) => asset?._id === assetId);
   const asset = image ?? files.find((file) => file?._id === assetId);
   if (!asset?.url) return notFound();

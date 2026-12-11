@@ -59,10 +59,7 @@ export function NewsSidebar({ news, currentSlug }: NewsSidebarProps) {
             </Link>
           </Button>
         )}
-      {news.isProtected && (
-        <ProtectedDocuments documentCount={news.documentCount} />
-      )}
-      {!news.isProtected && documents.length > 0 && (
+      {documents.length > 0 && (
         <Sidebar heading="Dokument">
           <SidebarList>
             {documents
@@ -79,6 +76,12 @@ export function NewsSidebar({ news, currentSlug }: NewsSidebarProps) {
               ))}
           </SidebarList>
         </Sidebar>
+      )}
+      {news.isProtected && (
+        <ProtectedDocuments
+          documentCount={news.protectedDocumentCount}
+          heading={documents.length > 0 ? "Skyddade dokument" : "Dokument"}
+        />
       )}
 
       {news.referencedPoliticians && news.referencedPoliticians.length > 0 && (

@@ -26,7 +26,7 @@ Every variable is listed in `.env.example`. Set the same ones in Vercel → Sett
 | `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset (`production`) | Yes | All |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL without a trailing slash, used for canonical links, the sitemap and structured data | Yes | All |
 | `NEXT_PUBLIC_SANITY_STUDIO_URL` | Optional, development only: the hosted Studio's URL. Turns on visual-editing overlays | Yes | None |
-| `SANITY_API_READ_TOKEN` | Sanity token with the Viewer role, so the site can read the private dataset. Create it in sanity.io/manage → API → Tokens | No | All |
+| `SANITY_API_READ_TOKEN` | Sanity token with the Viewer role. The site needs it to read the protected part of password-protected news, which the public API hides; without it those articles never unlock. Create it in sanity.io/manage → API → Tokens | No | All |
 | `NEWS_ACCESS_SECRET` | Signs the access cookies for password-protected news; at least 32 characters. Generate with `openssl rand -base64 32`. Changing it signs everyone out of protected articles | No | All |
 | `SANITY_REVALIDATE_SECRET` | Shared secret for the Sanity webhook that calls `/api/revalidate` | No | Production, Preview |
 | `RESEND_API_KEY` | Resend API key for the contact form | No | Production, Preview |
@@ -41,21 +41,26 @@ The Sanity client (`src/lib/sanity/client.ts`) is server-only and carries the re
 ## Content and the Studio
 
 - Schemas: `sanity/schemas/`. Studio configuration: `sanity.config.ts` and `sanity.cli.ts`.
-- Run the Studio locally: `npx sanity dev` (log in first with `npx sanity login`).
+- Run the Studio locally: `npm run studio`, or `npm run studio:devdata` against the `development` dataset (log in first with `npx sanity login`). `npm run dev:devdata` runs the site against `development` too, which is the place to try content changes without touching production.
 - Deploy the Studio: `npx sanity deploy` from the repo root. Deploy the website first when a schema change depends on new site code.
 - After any schema change or query change, regenerate types with `npm run typegen` and commit `schema.json` and `sanity.types.ts`. Queries built at runtime (such as the one in `PoliticalIssuesBlock`) are skipped with a warning.
 - The icons editors can pick for political areas and other content come from one list, `src/lib/icons/cmsIcons.ts`, shared by the site and the Studio. To offer a new icon, add it there.
 
 ## Password-protected news
 
-Editors can protect a news article: in the Studio, open the article's **Åtkomst** group, tick **Lösenordsskyddad** and set a **Lösenord** (at least 6 characters). Share the password with the people who should read it.
+Editors can put part of a news article, or all of it, behind a password. In the Studio, open the article's **Åtkomst** group, tick **Lösenordsskyddad** and click **Lägg till skyddat innehåll**. That opens the article's protected content, with its own text, documents and **Lösenord** (at least 6 characters). Publishing the article also publishes the protected content. Share the password with the people who should read it.
 
-- Title, date, badges, political areas, excerpt and main image stay public. The body, body images and attached documents are sent only after the right password is entered.
+- Title, date, badges, political areas, excerpt, main image, the article's normal text and its normal attachments stay public. The protected text, its images and its documents are shown after the public text, and only once the right password is entered.
 - Unlocking lasts 30 days in that browser. Changing the password locks everyone out until they enter the new one.
 - Protected articles are for sharing by link only: they are `noindex` and left out of the sitemap, every news list (news page, news blocks, related and read-more lists, area, category, issue and politician pages) and site search. The filter is `isListed` in `src/lib/queries/fragments.ts`; use it in any new news list. An article in a series still lists itself in its own series sidebar.
-- This is only secure while the dataset is **private** and the site reads it with `SANITY_API_READ_TOKEN`; with a public dataset, anyone can query the content directly.
 
-The code: `src/lib/news-access.ts` (signed access cookies), `src/app/(app)/nyheter/[slug]/actions.ts` (server actions that check the password and return the content) and `src/app/api/nyheter/[slug]/media/[assetId]/route.ts` (serves body images and attachments to visitors with access, so Sanity asset URLs never reach the browser). The gate itself is `src/lib/components/news/ProtectedArticle.tsx`.
+### How the protected part stays secret
+
+The dataset is public (private datasets need a paid Sanity plan). The protected part is therefore a separate document, `protectedNewsContent`, whose ID is always `protected.<news ID>`. Sanity never returns a document with a dot in its ID without a token, so neither the protected text nor the password can be read through the public API. The site reads it with `SANITY_API_READ_TOKEN`. The Studio hides the type from lists and the create menu and removes its Duplicate action, since a copy would get a public ID.
+
+**Known limit:** uploaded files and images are not documents with IDs we control. In a public dataset anyone can list every asset (`*[_type == "sanity.fileAsset"]`) and download it from Sanity's CDN, including the protected PDFs and images. The website never shows those URLs (it serves protected files through `/api/nyheter/[slug]/media/[assetId]`, which checks the access cookie), but someone querying the API directly can find them. Making the dataset private, a paid feature, closes this.
+
+The code: `src/lib/news-access.ts` (signed access cookies), `src/app/(app)/nyheter/[slug]/actions.ts` (server actions that check the password and return the protected content), `src/app/api/nyheter/[slug]/media/[assetId]/route.ts` (serves protected images and documents to visitors with access) and `src/lib/components/news/ProtectedArticle.tsx` (the password form). In the Studio: `sanity/schemas/documents/protectedNewsContent.ts`, `sanity/schemas/components/ProtectedContentInput.tsx` and the publish action in `sanity/sanity.documentActions.ts`.
 
 ## Images
 
@@ -118,6 +123,9 @@ Pull requests and pushes to `main` run lint and a type check in GitHub Actions (
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server |
+| `npm run dev:devdata` | Start the development server against the `development` dataset |
+| `npm run studio` | Start the Studio locally (production dataset) |
+| `npm run studio:devdata` | Start the Studio locally against the `development` dataset |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typegen` | Extract the Sanity schema and regenerate `sanity.types.ts` |

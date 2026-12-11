@@ -47,11 +47,18 @@ const components: PortableTextComponents = {
 };
 
 /**
- * The body of a password-protected article: a password form until the
- * visitor unlocks it, then the article text. `readMore` is shown under the
- * form while the article is locked.
+ * The protected part of an article: a password form until the visitor
+ * unlocks it, then the protected text. `readMore` is shown under the form
+ * while the article is locked. `afterPublicText` is true when public text is
+ * shown above it.
  */
-export function ProtectedArticle({ readMore }: { readMore?: ReactNode }) {
+export function ProtectedArticle({
+  readMore,
+  afterPublicText = false,
+}: {
+  readMore?: ReactNode;
+  afterPublicText?: boolean;
+}) {
   const { status, content } = useProtectedArticle();
   const bodyRef = useRef<HTMLDivElement>(null);
   const [justUnlocked, setJustUnlocked] = useState(false);
@@ -88,13 +95,22 @@ export function ProtectedArticle({ readMore }: { readMore?: ReactNode }) {
 
   return (
     <div className="max-w-3xl">
-      <PasswordForm onUnlocked={() => setJustUnlocked(true)} />
+      <PasswordForm
+        onUnlocked={() => setJustUnlocked(true)}
+        afterPublicText={afterPublicText}
+      />
       {readMore}
     </div>
   );
 }
 
-function PasswordForm({ onUnlocked }: { onUnlocked: () => void }) {
+function PasswordForm({
+  onUnlocked,
+  afterPublicText,
+}: {
+  onUnlocked: () => void;
+  afterPublicText: boolean;
+}) {
   const { unlock } = useProtectedArticle();
   const inputId = useId();
   const errorId = useId();
@@ -140,11 +156,14 @@ function PasswordForm({ onUnlocked }: { onUnlocked: () => void }) {
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold text-foreground">
-            Den här artikeln är lösenordsskyddad
+            {afterPublicText
+              ? "Resten av artikeln är lösenordsskyddad"
+              : "Den här artikeln är lösenordsskyddad"}
           </h2>
           <p className="mt-1 text-muted-foreground">
-            Ange lösenordet du har fått för att läsa artikeln och ladda ner
-            bifogade dokument.
+            {afterPublicText
+              ? "Ange lösenordet du har fått för att läsa resten och ladda ner skyddade dokument."
+              : "Ange lösenordet du har fått för att läsa artikeln och ladda ner bifogade dokument."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 grid gap-2">

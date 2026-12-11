@@ -37,7 +37,11 @@ export type UnlockResult =
 type RawContent = {
   _id: string;
   isProtected: boolean;
-  accessPassword?: string | null;
+  protected: ProtectedPart | null;
+};
+
+type ProtectedPart = {
+  password?: string | null;
   body?: Array<{
     _type: string;
     _key: string;
@@ -75,7 +79,7 @@ const mediaUrl = (slug: string, assetId: string) =>
  * The content to send to the browser: no password, and every asset URL
  * points to the media route, which checks the access cookie.
  */
-function toClientContent(slug: string, raw: RawContent): ProtectedContent {
+function toClientContent(slug: string, raw: ProtectedPart): ProtectedContent {
   const body = (raw.body ?? []).map((block) => {
     if (block._type !== "image") return block;
     if (!block.asset?._id) return null;
@@ -109,9 +113,10 @@ export async function getProtectedContent(
   slug: string,
 ): Promise<ProtectedContentResult> {
   const raw = await fetchContent(slug);
-  if (!raw?.isProtected || !raw.accessPassword) return { locked: true };
-  if (!(await hasAccess(raw._id, raw.accessPassword))) return { locked: true };
-  return { locked: false, content: toClientContent(slug, raw) };
+  const password = raw?.isProtected ? raw.protected?.password : null;
+  if (!raw?.protected || !password) return { locked: true };
+  if (!(await hasAccess(raw._id, password))) return { locked: true };
+  return { locked: false, content: toClientContent(slug, raw.protected) };
 }
 
 export async function unlockArticle(
@@ -119,15 +124,16 @@ export async function unlockArticle(
   password: string,
 ): Promise<UnlockResult> {
   const raw = await fetchContent(slug);
+  const stored = raw?.isProtected ? raw.protected?.password : null;
   if (
-    raw?.isProtected &&
-    raw.accessPassword &&
+    raw?.protected &&
+    stored &&
     typeof password === "string" &&
     password.length <= 200 &&
-    passwordMatches(password, raw.accessPassword)
+    passwordMatches(password, stored)
   ) {
-    await grantAccess(raw._id, raw.accessPassword);
-    return { ok: true, content: toClientContent(slug, raw) };
+    await grantAccess(raw._id, stored);
+    return { ok: true, content: toClientContent(slug, raw.protected) };
   }
   // Slow down guessing.
   await new Promise((resolve) => setTimeout(resolve, 400));

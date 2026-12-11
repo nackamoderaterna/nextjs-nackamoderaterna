@@ -3,7 +3,7 @@ import { defineCliConfig } from "sanity/cli";
 export default defineCliConfig({
   api: {
     projectId: "0vagy5jk",
-    dataset: "production",
+    dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
   },
   /**
    * Enable auto-updates for studios.

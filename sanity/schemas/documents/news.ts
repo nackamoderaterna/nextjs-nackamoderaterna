@@ -1,4 +1,6 @@
 import { defineField, defineType } from "sanity";
+import { ProtectedContentInput } from "../components/ProtectedContentInput";
+import { newsAttachment, newsBodyTypes, protectedContentId } from "./newsShared";
 
 export const news = defineType({
   name: "news",
@@ -64,13 +66,14 @@ export const news = defineType({
         "Huvudinnehållet i nyheten. Kan innehålla text, bilder och annat innehåll.",
       type: "array",
       group: "content",
-      validation: (Rule) => Rule.required().min(1),
-      of: [
-        { type: "block" },
-        { type: "image" },
-        { type: "richTextQuote" },
-        { type: "richTextHighlightedLink" },
-      ],
+      // A protected article may have all its text in the protected content.
+      validation: (Rule) =>
+        Rule.custom((value, context) =>
+          context.document?.isProtected || (value as unknown[] | undefined)?.length
+            ? true
+            : "Lägg till innehåll",
+        ),
+      of: newsBodyTypes,
     }),
     defineField({
       name: "mainImage",
@@ -113,29 +116,7 @@ export const news = defineType({
         "Valfria dokument (PDF, Word, etc.) som bifogas till nyheten.",
       type: "array",
       group: "media",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({
-              name: "title",
-              title: "Visningsnamn",
-              description: "Namnet som visas i sidomenyn.",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: "file",
-              title: "Fil",
-              type: "file",
-              validation: (Rule) => Rule.required(),
-            }),
-          ],
-          preview: {
-            select: { title: "title" },
-          },
-        },
-      ],
+      of: [newsAttachment],
     }),
     defineField({
       name: "instagramUrl",
@@ -213,26 +194,34 @@ export const news = defineType({
       name: "isProtected",
       title: "Lösenordsskyddad",
       description:
-        "Bara besökare med lösenordet kan läsa artikeln och ladda ner bifogade dokument. Rubrik, ingress och huvudbild syns fortfarande för alla.",
+        "Lägg en del av artikeln, eller hela, bakom ett lösenord. Artikeln nås då bara via länk: den visas inte i nyhetslistor, relaterade artiklar, sökningen eller sitemap. Rubrik, ingress, huvudbild och den öppna texten syns för alla med länken.",
       type: "boolean",
       initialValue: false,
       group: "access",
     }),
     defineField({
-      name: "accessPassword",
-      title: "Lösenord",
+      // Stores nothing: the input links to the protected content, a separate
+      // hidden document (see protectedNewsContent).
+      name: "protectedContent",
+      title: "Skyddat innehåll",
       description:
-        "Dela lösenordet med dem som ska ha tillgång. Om du ändrar det måste alla ange det nya lösenordet.",
+        "Text, dokument och lösenord som bara visas efter att besökaren har angett lösenordet.",
       type: "string",
       group: "access",
       hidden: ({ document }) => !document?.isProtected,
+      components: { input: ProtectedContentInput },
       validation: (Rule) =>
-        Rule.custom((value, context) => {
+        Rule.custom(async (_value, context) => {
           if (!context.document?.isProtected) return true;
-          if (!value) return "Ange ett lösenord";
-          if (value.length < 6) return "Minst 6 tecken";
-          return true;
-        }),
+          const published = await context
+            .getClient({ apiVersion: "2024-01-01" })
+            .fetch<boolean>(`defined(*[_id == $id && defined(password)][0]._id)`, {
+              id: protectedContentId(context.document._id),
+            });
+          return published
+            ? true
+            : "Det skyddade innehållet är inte publicerat. Tills det är det visar lösenordsformuläret ingenting.";
+        }).warning(),
     }),
   ],
   orderings: [

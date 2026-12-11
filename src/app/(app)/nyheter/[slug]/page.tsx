@@ -126,6 +126,13 @@ export default async function NewsArticlePage({
     publisher: { "@id": organizationId },
   };
 
+  const publicBody =
+    news.body && news.body.length > 0 ? (
+      <div className="max-w-3xl">
+        <PortableText value={news.body} components={portableTextComponents} />
+      </div>
+    ) : null;
+
   const articleLayout = (body: React.ReactNode) => (
     <div className="flex flex-col lg:flex-row gap-8 mb-16">
       <div className="flex-1 min-w-0">{body}</div>
@@ -199,49 +206,46 @@ export default async function NewsArticlePage({
           )}
         </div>
 
-        {/* Body: PortableText (or the password gate) + sidebar */}
+        {/* Body: the public text, then (if protected) the password gate + sidebar */}
         {news.isProtected ? (
           <ProtectedArticleProvider slug={slug}>
             {articleLayout(
-              <ProtectedArticle
-                readMore={
-                  readMore.length > 0 && (
-                    <Section
-                      title="Läs vidare"
-                      className="mt-10"
-                      aria-label="Läs vidare"
-                    >
-                      <div className="rounded-lg overflow-hidden">
-                        <div className="grid">
-                          {readMore.map((item, index) => (
-                            <NewsCard
-                              key={item._id}
-                              title={item.title || ""}
-                              isLast={index === readMore.length - 1}
-                              date={item.effectiveDate}
-                              slug={item.slug?.current || ""}
-                              excerpt={item.excerpt || ""}
-                          />
-                          ))}
-                        </div>
-                      </div>
-                    </Section>
-                  )
-                }
-              />,
+              <>
+                {publicBody}
+                <div className={publicBody ? "mt-8" : undefined}>
+                  <ProtectedArticle
+                    afterPublicText={!!publicBody}
+                    readMore={
+                      readMore.length > 0 && (
+                        <Section
+                          title="Läs vidare"
+                          className="mt-10"
+                          aria-label="Läs vidare"
+                        >
+                          <div className="rounded-lg overflow-hidden">
+                            <div className="grid">
+                              {readMore.map((item, index) => (
+                                <NewsCard
+                                  key={item._id}
+                                  title={item.title || ""}
+                                  isLast={index === readMore.length - 1}
+                                  date={item.effectiveDate}
+                                  slug={item.slug?.current || ""}
+                                  excerpt={item.excerpt || ""}
+                              />
+                              ))}
+                            </div>
+                          </div>
+                        </Section>
+                      )
+                    }
+                  />
+                </div>
+              </>,
             )}
           </ProtectedArticleProvider>
         ) : (
-          articleLayout(
-            news.body && (
-              <div className="max-w-3xl">
-                <PortableText
-                  value={news.body}
-                  components={portableTextComponents}
-                />
-              </div>
-            ),
-          )
+          articleLayout(publicBody)
         )}
 
         {news.relatedByPoliticalArea &&

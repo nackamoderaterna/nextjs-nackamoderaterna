@@ -34,8 +34,8 @@ type NewsRefs = {
 type NewsBase = Omit<
   News,
   | "body"
-  | "accessPassword"
   | "isProtected"
+  | "protectedContent"
   | "referencedPolitician"
   | "politicalAreas"
   | "geographicalAreas"
@@ -51,14 +51,12 @@ type NewsBase = Omit<
 export type NewsExpanded = WithDereferencedFields<NewsBase, NewsRefs> & {
   effectiveDate: string;
   isProtected: boolean;
-  /** Always null: newsQuery never sends the password. */
-  accessPassword: null;
-  /** Null for protected articles until the password is given. */
+  /** The public text. A protected article's other text comes after unlocking. */
   body: News["body"] | null;
-  /** Null for protected articles until the password is given. */
+  /** Public attachments. */
   documents: NewsDocumentWithUrl[] | null;
-  /** Number of attachments, also for protected articles. */
-  documentCount: number;
+  /** Number of attachments in the protected part (0 if not protected). */
+  protectedDocumentCount: number;
   instagramUrl?: string | null;
   facebookUrl?: string | null;
   variant?: NewsVariant;
