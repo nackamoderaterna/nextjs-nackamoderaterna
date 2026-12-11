@@ -14,14 +14,15 @@ export function buildImageUrl(
     width?: number;
     height?: number;
     quality?: number;
-    fit?: "max" | "scale" | "min";
+    /** Defaults to "crop" when both width and height are set, else "max". */
+    fit?: "max" | "scale" | "min" | "crop";
   },
 ) {
   if (!image || !(image as { asset?: unknown }).asset) return "";
   let url = builder
     .image(image)
     .auto("format")
-    .fit(options?.fit || "max");
+    .fit(options?.fit || (options?.width && options?.height ? "crop" : "max"));
 
   if (options?.width) url = url.width(options.width);
   if (options?.height) url = url.height(options.height);

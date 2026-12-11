@@ -22,20 +22,9 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "/**",
-      },
-    ],
+    // Sanity's CDN resizes images; see src/lib/sanity/imageLoader.ts
+    loader: "custom",
+    loaderFile: "./src/lib/sanity/imageLoader.ts",
   },
 };
 

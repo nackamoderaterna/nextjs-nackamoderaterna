@@ -54,7 +54,7 @@ export function ContentHero({
               image={image}
               alt=""
               fill
-              priority
+              preload
               sourceWidth={imageSourceWidth}
               sourceHeight={imageSourceHeight}
               className="object-cover rounded"

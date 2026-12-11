@@ -92,7 +92,7 @@ export function PageHeader({ title, pageHeader }: PageHeaderProps) {
                 fill
                 sizes="(max-width: 768px) 100vw, 60vw"
                 className="object-cover"
-                priority
+                preload
               />
             </div>
           </div>

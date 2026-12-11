@@ -42,6 +42,13 @@ Never prefix a secret with `NEXT_PUBLIC_`: those values are built into the brows
 - After any schema change or query change, regenerate types with `npm run typegen` and commit `schema.json` and `sanity.types.ts`. Queries built at runtime (such as the one in `PoliticalIssuesBlock`) are skipped with a warning.
 - The icons editors can pick for political areas and other content come from one list, `src/lib/icons/cmsIcons.ts`, shared by the site and the Studio. To offer a new icon, add it there.
 
+## Images
+
+Sanity images go through `SanityImage` (`src/lib/components/shared/SanityImage.tsx`), which builds the base URL (crop, hotspot, aspect ratio, format), and the site-wide `next/image` loader in `src/lib/sanity/imageLoader.ts`, which sets the width for each srcset entry. Sanity's CDN does the resizing, so Vercel's image optimisation isn't used.
+
+- Any image that isn't on `cdn.sanity.io` needs `unoptimized` (the YouTube thumbnails in `LiteVideoEmbed` do this).
+- Use `preload` only on the one LCP image of a page, such as the hero or article image.
+
 ## Caching and revalidation
 
 All reads from Sanity go through `sanityFetch` in `src/lib/sanity/fetch.ts`. Each call is cached by Next.js and tagged with the kinds of content it shows. Cached data expires after 24 hours (a few reads use 1 hour). When content changes, a Sanity webhook calls `/api/revalidate`, which clears the matching tags so the change appears within seconds.
