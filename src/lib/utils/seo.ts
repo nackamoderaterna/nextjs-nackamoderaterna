@@ -4,6 +4,8 @@ import { buildImageUrl } from "@/lib/sanity/image";
 import { groq } from "next-sanity";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { siteName, siteUrl } from "@/lib/site";
+import { listingPageByKeyQuery } from "@/lib/queries/pages";
+import type { ListingPage } from "@/lib/types/pages";
 
 interface GenerateMetadataParams {
   title: string;
@@ -102,4 +104,32 @@ export function generateMetadata({
       canonical: fullUrl,
     },
   };
+}
+
+/**
+ * Metadata for a listing page (nyheter, politik, evenemang, …): the
+ * listingPage document's SEO fields, then its title, then the given
+ * fallbacks; the image falls back to the global SEO image.
+ */
+export async function listingMetadata(
+  key: string,
+  fallback: { title: string; description: string; url: string },
+  options: { revalidate?: number } = {},
+): Promise<Metadata> {
+  const [listing, defaults] = await Promise.all([
+    sanityFetch<ListingPage>(
+      listingPageByKeyQuery,
+      { key },
+      ["listing-pages"],
+      options.revalidate,
+    ),
+    getGlobalSeoDefaults(),
+  ]);
+
+  return generateMetadata({
+    title: listing?.seo?.title || listing?.title || fallback.title,
+    description: listing?.seo?.description || fallback.description,
+    image: listing?.seo?.image?.url ?? defaults.image,
+    url: fallback.url,
+  });
 }

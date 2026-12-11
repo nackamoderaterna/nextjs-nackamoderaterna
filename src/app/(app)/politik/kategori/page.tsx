@@ -3,7 +3,7 @@ import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
@@ -14,23 +14,10 @@ import { PoliticalArea } from "~/sanity.types";
 import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, ["listing-pages"]),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Politiska kategorier";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra politiska områden och kategorier som ekonomi, vård, klimat och miljö.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politikKategori", {
+    title: "Politiska kategorier",
+    description:
+      "Läs mer om våra politiska områden och kategorier som ekonomi, vård, klimat och miljö.",
     url: ROUTE_BASE.POLITICS_CATEGORY,
   });
 }

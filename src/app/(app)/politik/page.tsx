@@ -8,7 +8,7 @@ import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
@@ -20,23 +20,10 @@ import { Button } from "@/lib/components/ui/button";
 import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politics" }, ["listing-pages"]),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Vår politik";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om vår politik och våra ståndpunkter i olika frågor";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politics", {
+    title: "Vår politik",
+    description:
+      "Läs mer om vår politik och våra ståndpunkter i olika frågor",
     url: ROUTE_BASE.POLITICS,
   });
 }

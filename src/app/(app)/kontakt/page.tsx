@@ -5,28 +5,14 @@ import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcr
 import type { Metadata } from "next";
 import { GlobalSettings } from "~/sanity.types";
 import { ContactPageClient } from "./ContactPageClient";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
-import { ROUTE_BASE } from "@/lib/routes";
+import { listingMetadata } from "@/lib/utils/seo";
 import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "contact" }, ["listing-pages"]),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Kontakta oss";
-  const description =
-    listing?.seo?.description ||
-    "Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("contact", {
+    title: "Kontakta oss",
+    description:
+      "Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt.",
     url: "/kontakt",
   });
 }

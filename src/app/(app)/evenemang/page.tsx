@@ -7,7 +7,7 @@ import {
 } from "@/lib/queries/events";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { Event } from "~/sanity.types";
 import type { ListingPage } from "@/lib/types/pages";
@@ -18,22 +18,12 @@ const EVENTS_CACHE_SECONDS = 86400;
 const PAGE_SIZE = 10;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "events" }, ["listing-pages"], EVENTS_CACHE_SECONDS),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title || listing?.title || "Evenemang";
-  const description =
-    listing?.seo?.description || "Kommande evenemang och aktiviteter";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("events", {
+    title: "Evenemang",
+    description:
+      "Kommande evenemang och aktiviteter",
     url: ROUTE_BASE.EVENTS,
-  });
+  }, { revalidate: EVENTS_CACHE_SECONDS });
 }
 
 export const revalidate = 86400;

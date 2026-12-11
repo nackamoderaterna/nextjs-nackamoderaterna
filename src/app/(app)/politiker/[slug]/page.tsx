@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
 import { sanityFetch } from "@/lib/sanity/fetch";
@@ -152,10 +153,7 @@ export default async function PoliticianPage({
   return (
     <>
       <Breadcrumb items={breadcrumbItems} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <PageContainer as="div" paddingY="compact">
         <ContentHero
           pageType="Politiker"

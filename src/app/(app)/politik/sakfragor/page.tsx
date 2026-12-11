@@ -4,7 +4,7 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 import { allPoliticalIssuesQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
@@ -16,23 +16,10 @@ import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
 import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikSakfragor" }, ["listing-pages"]),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Våra sakfrågor";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra kärnfrågor och uppfyllda vallöften inom Nacka.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politikSakfragor", {
+    title: "Våra sakfrågor",
+    description:
+      "Läs mer om våra kärnfrågor och uppfyllda vallöften inom Nacka.",
     url: ROUTE_BASE.POLITICS_ISSUES,
   });
 }

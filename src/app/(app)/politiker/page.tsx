@@ -10,7 +10,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { PoliticianSection } from "@/lib/components/politician/PoliticianSection";
 import { PoliticiansViewSwitcher } from "@/lib/components/politician/politicians-table/PoliticiansViewSwitcher";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
@@ -23,23 +23,10 @@ import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
 import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politicians" }, ["listing-pages"]),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Våra politiker";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra politiker och deras engagemang i Nacka";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politicians", {
+    title: "Våra politiker",
+    description:
+      "Läs mer om våra politiker och deras engagemang i Nacka",
     url: "/politiker",
   });
 }

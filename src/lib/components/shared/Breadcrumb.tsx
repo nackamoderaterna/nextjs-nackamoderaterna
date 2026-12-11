@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JsonLd } from "./JsonLd";
 import { ChevronRight } from "lucide-react";
 import {
   buildBreadcrumbJsonLd,
@@ -17,12 +18,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildBreadcrumbJsonLd(items)),
-        }}
-      />
+      <JsonLd data={buildBreadcrumbJsonLd(items)} />
       <nav
         aria-label="Brödsmulor"
         className="border-b border-border bg-muted/30 py-3"

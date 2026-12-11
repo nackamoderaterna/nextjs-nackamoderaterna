@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { NewsExpanded } from "@/lib/types/news";
 import { newsQuery, allNewsSlugsQuery, readMoreNewsQuery } from "@/lib/queries/nyheter";
@@ -186,10 +187,7 @@ export default async function NewsArticlePage({
   return (
     <>
       <Breadcrumb items={breadcrumbItems} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <div className="max-w-7xl mx-auto mt-8 px-4">
         {/* Header: metadata left + image right */}
         <div className="flex flex-col md:flex-row items-center gap-6 border-b border-border pb-6 mb-8">

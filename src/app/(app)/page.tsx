@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import type { Metadata } from "next";
 
 import { PageBuilder } from "@/lib/components/PageBuilder";
@@ -70,10 +71,7 @@ export default async function Home() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <PageModal
         modal={page.pageModal}
         pageSlug={page.slug?.current || "hem"}

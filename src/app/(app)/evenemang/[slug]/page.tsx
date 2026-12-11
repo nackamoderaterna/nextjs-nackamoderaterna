@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import { PortableText } from "@portabletext/react";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { singleEventQuery, allEventSlugsQuery } from "@/lib/queries/events";
@@ -168,10 +169,7 @@ export default async function EventPage({ params }: Props) {
   return (
     <>
       <Breadcrumb items={breadcrumbItems} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <PageContainer as="div" paddingY="default">
         <ContentHero
           pageType={`Evenemang${event.isPublic ? " · Publikt" : ""}`}
