@@ -7,17 +7,24 @@ export const newsQuery = groq`
   slug.current == $slug
 ][0]{
   ...,
+  // Never send the password, and leave out the body and attachments of a
+  // protected article: they come from protectedNewsContentQuery after the
+  // password is checked.
+  "isProtected": coalesce(isProtected, false),
+  "accessPassword": null,
+  "body": select(isProtected == true => null, body),
+  "documentCount": count(documents),
   "mainImage": mainImage{
     ...,
     "dimensions": asset->metadata.dimensions
   },
   ${effectiveDate},
 
-  "documents": documents[]{
+  "documents": select(isProtected == true => null, documents[]{
     title,
     "url": file.asset->url,
     "originalFilename": file.asset->originalFilename
-  },
+  }),
 
   "referencedPoliticians": referencedPolitician[]->{
     _id,
@@ -58,13 +65,40 @@ export const newsQuery = groq`
     && defined(^.politicalAreas[0]._ref)
     && references(^.politicalAreas[0]._ref)
     && slug.current != ^.slug.current
+    && !(^.isProtected == true && isProtected == true)
   ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} }
+}
+`;
+
+/**
+ * The full content of a news article, password included. Only the unlock
+ * server action and the protected media route may use this; never send its
+ * result to the browser before checking the password.
+ */
+export const protectedNewsContentQuery = groq`
+*[_type == "news" && slug.current == $slug][0]{
+  _id,
+  "isProtected": coalesce(isProtected, false),
+  accessPassword,
+  body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      asset->{ _id, url, metadata{ dimensions } }
+    }
+  },
+  documents[]{
+    _key,
+    title,
+    "asset": file.asset->{ _id, url, mimeType, originalFilename }
+  }
 }
 `;
 
 // Query to get all news slugs for static generation
 export const allNewsSlugsQuery = groq`*[_type == "news" && defined(slug.current)] {
   "slug": slug.current,
+  "isProtected": coalesce(isProtected, false),
   "lastModified": _updatedAt
 }`;
 

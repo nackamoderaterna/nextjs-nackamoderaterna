@@ -54,7 +54,7 @@ export async function generateMetadata({
       ? buildImageUrl(news.mainImage, { width: 1200, height: 630 })
       : defaults.image;
 
-  return generateSEOMetadata({
+  const metadata = generateSEOMetadata({
     title: `${news.title}`,
     description: news.excerpt || undefined,
     image: imageUrl,
@@ -63,6 +63,11 @@ export async function generateMetadata({
     publishedTime: news.effectiveDate,
     modifiedTime: (news as unknown as { _updatedAt?: string })._updatedAt,
   });
+
+  // Keep protected articles out of search results.
+  return news.isProtected
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 }
 
 export const revalidate = 86400;

@@ -25,5 +25,6 @@ export const newsCardFields = `
   _createdAt,
   ${effectiveDate},
   "politicalAreas": politicalAreas[]->{ ${politicalAreaRef} },
-  "series": articleSeries->{ _id, title, slug }
+  "series": articleSeries->{ _id, title, slug },
+  "isProtected": coalesce(isProtected, false)
 `;

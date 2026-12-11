@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/site";
 
 export const revalidate = 86400;
 
-type SlugEntry = { slug: string; lastModified?: string };
+type SlugEntry = { slug: string; lastModified?: string; isProtected?: boolean };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [
@@ -68,7 +68,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const newsRoutes: MetadataRoute.Sitemap = news.map(({ slug, lastModified }) => ({
+  // Protected articles are noindex, so leave them out.
+  const newsRoutes: MetadataRoute.Sitemap = news
+    .filter(({ isProtected }) => !isProtected)
+    .map(({ slug, lastModified }) => ({
     url: `${siteUrl}/nyheter/${slug}`,
     changeFrequency: "monthly",
     priority: 0.6,
