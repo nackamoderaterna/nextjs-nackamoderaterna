@@ -40,7 +40,6 @@ export const searchQuery = groq`
     name,
     slug,
     description,
-    icon{ name },
     "searchText": coalesce(name, "") + " " + coalesce(description, "")
   },
   "geographicalAreas": *[_type == "geographicalArea"] {
@@ -69,7 +68,7 @@ export interface SearchData {
   politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
   events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: any }>;
   news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: any }>;
-  politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; icon?: { name?: string | null } | null }>;
+  politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string }>;
   geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
   politicalIssues: Array<{ _id: string; question?: string; slug?: { current: string }; description?: string; featured?: boolean; fulfilled?: boolean; searchText?: string }>;
 }
@@ -123,7 +122,6 @@ export function buildSearchItems(data: SearchData): SearchItem[] {
       category: "Politiskt område",
       url: `${ROUTE_BASE.POLITICS_CATEGORY}/${item.slug?.current || ""}`,
       searchText: item.searchText,
-      iconName: item.icon?.name,
     });
   });
 

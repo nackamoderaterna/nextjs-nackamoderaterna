@@ -1,13 +1,23 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
-import { Search, X } from "lucide-react";
-import Fuse from "fuse.js";
+import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  Calendar,
+  FileText,
+  Landmark,
+  MapPin,
+  MessageSquareText,
+  Newspaper,
+  Search,
+  User,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import type Fuse from "fuse.js";
 import Link from "next/link";
 import Image from "next/image";
 import { Input } from "@/lib/components/ui/input";
 import { buildImageUrl } from "@/lib/sanity/image";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
 
 export interface SearchItem {
   _id: string;
@@ -16,13 +26,22 @@ export interface SearchItem {
   category: string;
   url: string;
   searchText?: string;
-  iconName?: string | null;
   image?: {
     asset?: { _ref: string };
     _type: "image";
     [key: string]: unknown;
   } | null;
 }
+
+/** One icon per result category, shown when a result has no image. */
+const categoryIcons: Record<string, LucideIcon> = {
+  Politiker: User,
+  Evenemang: Calendar,
+  Nyheter: Newspaper,
+  "Politiskt område": Landmark,
+  "Geografiskt område": MapPin,
+  Sakfråga: MessageSquareText,
+};
 
 const fuseOptions = {
   threshold: 0.3,
@@ -35,25 +54,31 @@ const fuseOptions = {
   ],
 };
 
-export function SearchBar({ items: itemsProp, onResultClick }: { items?: SearchItem[]; onResultClick?: () => void }) {
-  const [fetchedItems, setFetchedItems] = useState<SearchItem[]>([]);
+export function SearchBar({ onResultClick }: { onResultClick?: () => void }) {
+  const [fuse, setFuse] = useState<Fuse<SearchItem> | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const indexRequested = useRef(false);
 
-  const items = itemsProp ?? fetchedItems;
-
-  useEffect(() => {
-    if (itemsProp) return;
-    fetch("/api/search-index")
-      .then((res) => res.json())
-      .then((data: SearchItem[]) => setFetchedItems(data))
-      .catch(() => {});
-  }, [itemsProp]);
-
-  const fuse = useMemo(() => new Fuse(items, fuseOptions), [items]);
+  // The index and Fuse.js are only loaded once someone shows interest in
+  // searching, not on every page view.
+  const loadIndex = useCallback(() => {
+    if (indexRequested.current) return;
+    indexRequested.current = true;
+    Promise.all([
+      fetch("/api/search-index").then((res) => res.json() as Promise<SearchItem[]>),
+      import("fuse.js"),
+    ])
+      .then(([items, { default: FuseClass }]) => {
+        setFuse(new FuseClass(items, fuseOptions));
+      })
+      .catch(() => {
+        indexRequested.current = false;
+      });
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -82,7 +107,7 @@ export function SearchBar({ items: itemsProp, onResultClick }: { items?: SearchI
   }, []);
 
   useEffect(() => {
-    if (query.length < 2) {
+    if (query.length < 2 || !fuse) {
       setResults([]);
       return;
     }
@@ -113,7 +138,9 @@ export function SearchBar({ items: itemsProp, onResultClick }: { items?: SearchI
               setIsOpen(true);
             }
           }}
+          onPointerEnter={loadIndex}
           onFocus={() => {
+            loadIndex();
             if (query.length >= 2 && results.length > 0) {
               setIsOpen(true);
             }
@@ -140,8 +167,8 @@ export function SearchBar({ items: itemsProp, onResultClick }: { items?: SearchI
           {results.length > 0 ? (
             <div className="p-2">
               {results.map((result) => {
-                const Icon = result.iconName ? getLucideIcon(result.iconName) : null;
                 const imageUrl = result.image ? buildImageUrl(result.image, { width: 150, height: 150 }) : null;
+                const Icon = imageUrl ? null : categoryIcons[result.category] ?? FileText;
                 return (
                   <Link
                     key={result._id}
@@ -180,6 +207,10 @@ export function SearchBar({ items: itemsProp, onResultClick }: { items?: SearchI
                   </Link>
                 );
               })}
+            </div>
+          ) : query.length >= 2 && !fuse ? (
+            <div className="p-4 text-center text-sm text-muted-foreground" role="status">
+              Söker…
             </div>
           ) : query.length >= 2 ? (
             <div className="p-4 text-center text-sm text-muted-foreground">
