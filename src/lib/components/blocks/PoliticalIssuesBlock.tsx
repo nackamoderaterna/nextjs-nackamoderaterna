@@ -3,6 +3,8 @@ import { groq } from "next-sanity";
 import Block from "./Block";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { PoliticalIssueItem } from "../politics/PoliticalIssueItem";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 import { ResponsiveGrid } from "../shared/ResponsiveGrid";
 
 interface PoliticalIssueData {
@@ -110,6 +112,13 @@ export async function PoliticalIssuesBlock({
   return (
     <Block paddingY="large">
       <BlockHeading title={title} subtitle={subtitle} anchorId={anchorId} />
+      <CmsIconsProvider
+        icons={renderCmsIcons(
+          sorted.flatMap((issue) =>
+            (issue.politicalAreas ?? []).map((a) => a.icon?.name)
+          )
+        )}
+      >
       <ResponsiveGrid cols={3}>
         {sorted.map((issue) => (
           <PoliticalIssueItem
@@ -124,6 +133,7 @@ export async function PoliticalIssuesBlock({
           />
         ))}
       </ResponsiveGrid>
+      </CmsIconsProvider>
     </Block>
   );
 }

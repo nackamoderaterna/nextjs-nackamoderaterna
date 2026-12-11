@@ -1,6 +1,6 @@
-import { NewsBlock, NewsBlockProps } from "@/lib/components/blocks/NewsBlock";
-import { BlockPoliticianDereferenced } from "@/lib/components/blocks/PoliticianReference";
-import {
+import type { NewsBlock, NewsBlockProps } from "@/lib/components/blocks/NewsBlock";
+import type { BlockPoliticianDereferenced } from "@/lib/components/blocks/PoliticianReference";
+import type {
   BlockImage,
   BlockPolitician,
   BlockText,

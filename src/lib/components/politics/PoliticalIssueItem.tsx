@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CheckCircle2, Star } from "lucide-react";
 import { ROUTE_BASE } from "@/lib/routes";
-import { CategoryBadge } from "./CategoryBadge";
+import { CategoryBadgeView } from "./CategoryBadgeView";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import {
   Item,
   ItemContent,
@@ -77,16 +78,20 @@ export function PoliticalIssueItem({
             {[...politicalAreaItems]
               .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "sv"))
               .map((a) => (
-                <CategoryBadge
+                <CategoryBadgeView
                   key={a._id || a.name || ""}
                   name={a.name ?? ""}
-                  icon={a.icon}
+                  icon={
+                    a.icon?.name ? (
+                      <CmsIcon name={a.icon.name} className="shrink-0" />
+                    ) : undefined
+                  }
                 />
               ))}
             {[...geographicalAreaItems]
               .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "sv"))
               .map((a) => (
-                <CategoryBadge
+                <CategoryBadgeView
                   key={a._id || a.name || ""}
                   name={a.name ?? ""}
                 />

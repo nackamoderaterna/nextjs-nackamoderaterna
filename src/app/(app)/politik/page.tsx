@@ -1,6 +1,8 @@
 import { GeographicalAreaCard } from "@/lib/components/politics/geographicalAreaCard";
 import { PoliticalAreaCard } from "@/lib/components/politics/politicalAreaCard";
 import { PoliticalIssueItem } from "@/lib/components/politics/PoliticalIssueItem";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 import { PoliticalArea, PoliticalIssue, GeographicalArea } from "~/sanity.types";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
@@ -52,6 +54,7 @@ export type PoliticalIssueWithAreas = Omit<
     _id: string;
     name: string;
     slug: { current: string };
+    icon?: { name?: string | null } | null;
   }>;
   geographicalAreas?: Array<{
     _id: string;
@@ -91,8 +94,15 @@ export default async function PoliticsPage() {
     { name: "Politik" },
   ];
 
+  const issueIcons = renderCmsIcons(
+    [
+      ...(data.featuredPoliticalIssues ?? []),
+      ...(data.fulfilledPoliticalIssues ?? []),
+    ].flatMap((issue) => (issue.politicalAreas ?? []).map((a) => a.icon?.name)),
+  );
+
   return (
-    <>
+    <CmsIconsProvider icons={issueIcons}>
       <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background">
       <ListingPageLayout
@@ -173,6 +183,6 @@ export default async function PoliticsPage() {
         )}
       </ListingPageLayout>
     </div>
-    </>
+    </CmsIconsProvider>
   );
 }
