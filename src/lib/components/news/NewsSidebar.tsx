@@ -7,6 +7,7 @@ import { FileDown, Facebook, Instagram } from "lucide-react";
 import { formatDate } from "@/lib/utils/dateUtils";
 import { ROUTE_BASE } from "@/lib/routes";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
+import { ProtectedDocuments } from "./ProtectedDocuments";
 
 interface NewsSidebarProps {
   news: NewsExpanded;
@@ -58,7 +59,10 @@ export function NewsSidebar({ news, currentSlug }: NewsSidebarProps) {
             </Link>
           </Button>
         )}
-      {documents.length > 0 && (
+      {news.isProtected && (
+        <ProtectedDocuments documentCount={news.documentCount} />
+      )}
+      {!news.isProtected && documents.length > 0 && (
         <Sidebar heading="Dokument">
           <SidebarList>
             {documents
