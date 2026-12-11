@@ -1,140 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nackamoderaterna
 
-## Getting Started
+The website for Nackamoderaterna, built with Next.js 16 (App Router), Sanity as the CMS, Resend for contact form email, and hosted on Vercel Pro.
 
-First, install dependencies:
+Editors work in the Sanity Studio, which Sanity hosts. The website has no `/studio` route. The Studio's schemas and configuration live in this repo, so the site and the Studio are deployed from the same code.
+
+## Getting started
 
 ```bash
 npm install
-```
-
-Then, create a `.env.local` file in the root directory and add your environment variables (see `.env.example` for reference):
-
-```bash
-cp .env.example .env.local
-```
-
-Every variable the code reads is listed in `.env.example`, with a comment on what it does. For local development you need at least `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
-
-Run the development server:
-
-```bash
+cp .env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). For local development you need at least `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 
-## Email Configuration
+On Windows PowerShell, if `npm` or `npx` is blocked by the execution policy, use `npm.cmd` and `npx.cmd`.
 
-This project uses [Resend](https://resend.com) for sending emails from the contact form. 
+## Environment variables
 
-### Setup Steps:
+Every variable is listed in `.env.example`. Set the same ones in Vercel → Settings → Environment Variables.
 
-1. Sign up for a free account at [resend.com](https://resend.com)
-2. Create an API key in your Resend dashboard
-3. Add the API key to your `.env.local` file:
-   ```
-   RESEND_API_KEY=re_xxxxxxxxxxxxx
-   ```
-4. Configure your sender email in `.env.local`:
-   ```
-   # Option 1: Simple email format (recommended)
-   RESEND_FROM_EMAIL=noreply@yourdomain.com
-   
-   # Option 2: With display name (must use proper format)
-   RESEND_FROM_EMAIL="Contact Form <noreply@yourdomain.com>"
-   
-   # Recipient email (where form submissions go)
-   CONTACT_EMAIL=your-email@example.com
-   ```
-   
-   **Important:** 
-   - The `from` email must use a verified domain in Resend
-   - Format must be: `email@domain.com` or `"Name <email@domain.com>"`
-   - For development/testing, you can use Resend's test domain: `onboarding@resend.dev`
-   - Make sure your domain is verified in Resend dashboard before using it
+| Variable | What it's for | Exposed to browser | Vercel environments |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID (`0vagy5jk`) | Yes | All |
+| `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset (`production`) | Yes | All |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL without a trailing slash, used for canonical links, the sitemap and structured data | Yes | All |
+| `NEXT_PUBLIC_SANITY_STUDIO_URL` | Optional, development only: the hosted Studio's URL. Turns on visual-editing overlays | Yes | None |
+| `SANITY_REVALIDATE_SECRET` | Shared secret for the Sanity webhook that calls `/api/revalidate` | No | Production, Preview |
+| `RESEND_API_KEY` | Resend API key for the contact form | No | Production, Preview |
+| `RESEND_FROM_EMAIL` | Sender address, on a domain verified in Resend | No | Production, Preview |
+| `RESEND_DOMAIN` | Optional: verified Resend domain, used as `noreply@<domain>` when `RESEND_FROM_EMAIL` is not set | No | Production, Preview |
+| `CONTACT_EMAIL` | Where contact form submissions are sent | No | Production, Preview |
 
-### Rate Limiting
+Never prefix a secret with `NEXT_PUBLIC_`: those values are built into the browser bundle.
 
-The contact form has built-in rate limiting:
-- Maximum 5 requests per IP address
-- 15-minute time window
-- Prevents abuse and spam
+## Content and the Studio
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Schemas: `sanity/schemas/`. Studio configuration: `sanity.config.ts` and `sanity.cli.ts`.
+- Run the Studio locally: `npx sanity dev` (log in first with `npx sanity login`).
+- Deploy the Studio: `npx sanity deploy` from the repo root. Deploy the website first when a schema change depends on new site code.
+- After any schema change or query change, regenerate types with `npm run typegen` and commit `schema.json` and `sanity.types.ts`. Queries built at runtime (such as the one in `PoliticalIssuesBlock`) are skipped with a warning.
+- The icons editors can pick for political areas and other content come from one list, `src/lib/icons/cmsIcons.ts`, shared by the site and the Studio. To offer a new icon, add it there.
 
-## On-demand revalidation (Sanity webhooks)
+## Caching and revalidation
 
-Content from Sanity is revalidated on a 5-minute schedule. To refresh pages immediately when content is created, updated, or deleted, use Sanity webhooks and on-demand revalidation.
+All reads from Sanity go through `sanityFetch` in `src/lib/sanity/fetch.ts`. Each call is cached by Next.js and tagged with the kinds of content it shows. Cached data expires after 24 hours (a few reads use 1 hour). When content changes, a Sanity webhook calls `/api/revalidate`, which clears the matching tags so the change appears within seconds.
 
-### 1. Create a webhook secret
+| Document type | Cache tag cleared |
+| --- | --- |
+| `navigationHeader`, `navigationFooter`, `globalSettings` | `layout` |
+| `page` | `pages` |
+| `news` | `news` |
+| `politician` | `politicians` |
+| `event` | `events` |
+| `politicalArea`, `geographicalArea`, `politicalIssue` | `politics` |
+| `listingPage` | `listing-pages` |
 
-Generate a random string (e.g. `openssl rand -hex 24`) and add it to your environment:
+The mapping lives in `tagsForPayload` in `src/app/api/revalidate/route.ts`. When you add a document type or a new fetch, give the fetch the tag that the webhook clears for that type.
 
-```bash
-# .env.local (or your hosting env)
-SANITY_REVALIDATE_SECRET=your-secret-here
-```
+### Setting up the webhook
 
-**Important:** Do not use `NEXT_PUBLIC_*` for this variable. Keep it server-only.
+1. Generate a secret (e.g. `openssl rand -hex 24`) and set it as `SANITY_REVALIDATE_SECRET` in Vercel and in `.env.local`.
+2. In [sanity.io/manage](https://sanity.io/manage) → the project → **API** → **Webhooks** → **Create webhook**:
+   - **URL:** `https://nackamoderaterna.se/api/revalidate`
+   - **Trigger on:** Create, Update, Delete
+   - **Filter:** leave empty
+   - **Projection:** `{_type, _id, "slug": slug.current, key}`
+   - **HTTP method:** POST
+   - **Secret:** the same value as `SANITY_REVALIDATE_SECRET`
+3. Save and enable it.
 
-### 2. Add the webhook in Sanity
+To test the endpoint, run `npm run test:revalidate` (local dev server) or `npm run test:revalidate -- https://nackamoderaterna.se`. It reads the secret from `.env.local`. For a webhook to reach a local machine, use a tunnel such as ngrok.
 
-1. Open [sanity.io/manage](https://sanity.io/manage) → your project → **API** → **Webhooks** → **Create webhook**.
-2. **URL:** `https://YOUR_DEPLOYMENT_URL/api/revalidate` (e.g. `https://yoursite.vercel.app/api/revalidate`).
-3. **Trigger on:** Create, Update, Delete.
-4. **Projection** (GROQ; paste into the webhook form):
+## Contact form email
 
-```
-{
-  _type,
-  _id,
-  "slug": slug.current,
-  key
-}
-```
+The contact form (`/kontakt` and the contact block) sends email through [Resend](https://resend.com) from `src/app/api/contact/route.ts`.
 
-5. **HTTP method:** POST.
-6. **Secret:** Use the same value as `SANITY_REVALIDATE_SECRET`. Save it in the webhook form.
-7. Enable the webhook and save.
+1. Create an API key in Resend with sending access, and set `RESEND_API_KEY`.
+2. Verify the sending domain in Resend (SPF and DKIM records at the domain registrar).
+3. Set `RESEND_FROM_EMAIL` to an address on that domain, as `noreply@nackamoderaterna.se` or `"Name <noreply@nackamoderaterna.se>"`. For testing, Resend's `onboarding@resend.dev` works without a verified domain.
+4. Set `CONTACT_EMAIL` to the address that should receive submissions.
 
-### 3. Local development
+The form is rate-limited to 5 submissions per IP address per 15 minutes. That limit is kept in memory, so it doesn't hold across Vercel's serverless instances; real rate limiting needs a Vercel Firewall rule for `POST /api/contact`.
 
-The webhook must POST to a reachable URL. For local testing, use a tunnel (e.g. [ngrok](https://ngrok.com)) and point the webhook at `https://your-ngrok-url/api/revalidate`.
+## Deployment
 
-### Document types → paths
+The site is deployed on Vercel. Pushes to `main` deploy production; pull requests get preview deployments.
 
-The handler revalidates paths based on `_type`, `slug`, and `key`:
+## Scripts
 
-| Type | Paths revalidated |
-|------|-------------------|
-| `navigationHeader`, `navigationFooter`, `globalSettings` | `/` (layout; header/footer) |
-| `page` | `/` when slug is `hem`, else `/[slug]` |
-| `news` | `/nyheter`, `/nyheter/[slug]` |
-| `politician` | `/politiker`, `/politiker/[slug]` |
-| `event` | `/evenemang`, `/evenemang/[slug]` |
-| `politicalArea` | `/politik`, `/politik/[slug]` |
-| `geographicalArea` | `/omrade`, `/omrade/[slug]` |
-| `politicalIssue` | `/politik` |
-| `listingPage` | `/politiker`, `/politik`, `/omrade`, `/nyheter`, `/evenemang`, or `/kontakt` (by `key`) |
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typegen` | Extract the Sanity schema and regenerate `sanity.types.ts` |
+| `npm run test:revalidate` | Send a signed test payload to `/api/revalidate` |
