@@ -48,7 +48,7 @@ The Sanity client (`src/lib/sanity/client.ts`) is server-only and carries the re
 
 ## Password-protected news
 
-Editors can put part of a news article, or all of it, behind a password. In the Studio, open the article's **Åtkomst** group, tick **Lösenordsskyddad** and click **Lägg till skyddat innehåll**. That opens the article's protected content, with its own text, documents and **Lösenord** (at least 6 characters). Publishing the article also publishes the protected content. Share the password with the people who should read it.
+Editors can put part of a news article, or all of it, behind a password. In the Studio, open the article's **Åtkomst** group, tick **Lösenordsskyddad** and click **Lägg till skyddat innehåll**. That opens the article's protected content, with its own text, documents and **Lösenord** (at least 6 characters). Publishing the article also publishes the protected content. Share the password, and the link (**Kopiera länk** in the article's action menu, next to Publicera), with the people who should read it. The link uses `https://nackamoderaterna.se`; set `SANITY_STUDIO_SITE_URL` to change it.
 
 - Title, date, badges, political areas, excerpt, main image, the article's normal text and its normal attachments stay public. The protected text, its images and its documents are shown after the public text, and only once the right password is entered.
 - Unlocking lasts 30 days in that browser. Changing the password locks everyone out until they enter the new one.

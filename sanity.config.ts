@@ -4,6 +4,7 @@ import { svSELocale } from "@sanity/locale-sv-se";
 import { deskStructure } from "./sanity/sanity.desk.structure";
 import { schemas } from "./sanity/schemas";
 import {
+  CopyNewsLinkAction,
   createProtectHemDeleteAction,
   createPublishWithProtectedContentAction,
 } from "./sanity/sanity.documentActions";
@@ -32,13 +33,14 @@ export default defineConfig({
       if (schemaType === PROTECTED_CONTENT_TYPE) {
         return prev.filter((action) => action.action !== "duplicate");
       }
-      return prev.map((action) => {
+      const actions = prev.map((action) => {
         if (action.action === "delete") return createProtectHemDeleteAction(action);
         if (action.action === "publish" && schemaType === "news") {
           return createPublishWithProtectedContentAction(action);
         }
         return action;
       });
+      return schemaType === "news" ? [...actions, CopyNewsLinkAction] : actions;
     },
     // Protected content is only created from its news article.
     newDocumentOptions: (prev) =>
