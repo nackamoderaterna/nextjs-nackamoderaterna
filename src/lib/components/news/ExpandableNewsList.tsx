@@ -13,7 +13,6 @@ export type ExpandableNewsItem = {
   dateOverride?: string | null;
   _createdAt?: string;
   effectiveDate?: string;
-  isProtected?: boolean | null;
 };
 
 interface ExpandableNewsListProps {
@@ -64,7 +63,6 @@ export function ExpandableNewsList({
             slug={item.slug?.current || ""}
             title={item.title || ""}
             excerpt={item.excerpt || ""}
-            isProtected={item.isProtected ?? false}
           />
         ))}
       </div>
@@ -80,7 +78,6 @@ export function ExpandableNewsList({
                 slug={item.slug?.current || ""}
                 title={item.title || ""}
                 excerpt={item.excerpt || ""}
-                isProtected={item.isProtected ?? false}
               />
             ))}
           </div>

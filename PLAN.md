@@ -78,7 +78,7 @@ Tasks run in this order. A task lists the tasks it depends on; everything else w
 - [x] T23 Add the protected media route (needs T20, T21)
 - [x] T24 Build the password gate on the article page (needs T22, T23)
 - [x] T25 Show attachments as locked in the sidebar (needs T24)
-- [x] T26 Mark protected articles in every list and in search (needs T21)
+- [x] T26 Leave protected articles out of every list and search (needs T21)
 
 **Phase 4: Refactors and tooling** (after Phase 3 is merged)
 
@@ -404,14 +404,14 @@ In `src/lib/components/news/NewsSidebar.tsx`:
 
 Done when: the sidebar switches from the locked box to working download links on unlock without a reload.
 
-### T26 Mark protected articles in every list and in search
+### T26 Leave protected articles out of every list and search
 
-- `NewsCard`: add `isProtected?: boolean`. When true, show a `Lock` icon (`aria-hidden`) plus the text “Lösenordsskyddad” next to the date, in the date's muted style.
-- Pass the prop at every call site: `nyheter/NewsListing.tsx`, `ExpandableNewsList`, `NewsBlock`, the related list in `nyheter/[slug]/page.tsx`, and the area, category and political-issue pages.
-- Series list in `NewsSidebar`: a small `Lock` icon before protected titles.
-- Search: add `isProtected` to the news part of `searchQuery` and `SearchItem`; show the lock icon on those results. Titles and excerpts stay searchable.
+Changed after review: protected articles are for sharing by link only, so instead of marking them with a lock, every list leaves them out.
 
-Done when: one protected test article shows the indicator in each place listed above.
+- `isListed` in `fragments.ts` (`isProtected != true`), used by the news listing and its count, news blocks (all modes, manual included), the article's series and related lists, read-more, the area, category, issue and politician pages, and the search index. The sitemap already filters them.
+- The article page keeps its "Lösenordsskyddad" badge; no lock markers in lists.
+
+Done when: one protected test article appears in none of those places and its URL still works.
 
 ## Phase 4: Refactors and tooling
 

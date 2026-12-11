@@ -1,5 +1,5 @@
 import { groq } from "next-sanity";
-import { byEffectiveDateDesc, politicalAreaRef, newsCardFields } from "./fragments";
+import { byEffectiveDateDesc, politicalAreaRef, newsCardFields, isListed } from "./fragments";
 
 export const politikPageQuery = groq`
 {
@@ -131,7 +131,8 @@ export const politicalIssuePageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
+      references(^._id) &&
+      ${isListed}
     ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} }
   }
 `;
@@ -148,7 +149,8 @@ export const politicalAreaPageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
+      references(^._id) &&
+      ${isListed}
     ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} },
 
     "politicalIssues": *[
@@ -189,7 +191,8 @@ export const geographicalAreaPageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
+      references(^._id) &&
+      ${isListed}
     ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} },
 
     "politicalIssues": *[

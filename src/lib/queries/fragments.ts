@@ -25,6 +25,12 @@ export const newsCardFields = `
   _createdAt,
   ${effectiveDate},
   "politicalAreas": politicalAreas[]->{ ${politicalAreaRef} },
-  "series": articleSeries->{ _id, title, slug },
-  "isProtected": coalesce(isProtected, false)
+  "series": articleSeries->{ _id, title, slug }
 `;
+
+/**
+ * Filter for news that may be listed. Password-protected articles are only
+ * reached through a shared link: they're left out of every list, related
+ * article, search result and the sitemap.
+ */
+export const isListed = `isProtected != true`;

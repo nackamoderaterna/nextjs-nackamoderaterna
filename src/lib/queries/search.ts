@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { isListed } from "./fragments";
 import { ROUTE_BASE } from "@/lib/routes";
 import type { SearchItem } from "@/lib/components/search/SearchBar";
 
@@ -25,14 +26,13 @@ export const searchQuery = groq`
     image{ ..., hotspot, crop },
     "searchText": coalesce(title, "") + " " + coalesce(location, "") + " " + coalesce(description, "")
   },
-  "news": *[_type == "news"] {
+  "news": *[_type == "news" && ${isListed}] {
     _id,
     _type,
     title,
     slug,
     excerpt,
     mainImage{ ..., hotspot, crop },
-    "isProtected": coalesce(isProtected, false),
     "searchText": coalesce(title, "") + " " + coalesce(excerpt, "")
   },
   "politicalAreas": *[_type == "politicalArea"] {
@@ -68,7 +68,7 @@ export const searchQuery = groq`
 export interface SearchData {
   politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
   events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: SearchItem["image"] }>;
-  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: SearchItem["image"]; isProtected?: boolean }>;
+  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: SearchItem["image"] }>;
   politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string }>;
   geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
   politicalIssues: Array<{ _id: string; question?: string; slug?: { current: string }; description?: string; featured?: boolean; fulfilled?: boolean; searchText?: string }>;
@@ -113,7 +113,6 @@ export function buildSearchItems(data: SearchData): SearchItem[] {
       url: `${ROUTE_BASE.NEWS}/${item.slug?.current || ""}`,
       searchText: item.searchText,
       image: item.mainImage,
-      ...(item.isProtected && { isProtected: true }),
     });
   });
 

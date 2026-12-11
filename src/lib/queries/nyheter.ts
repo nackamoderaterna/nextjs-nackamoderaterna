@@ -1,5 +1,5 @@
 import { groq } from "next-sanity";
-import { byEffectiveDateDesc, effectiveDate, politicalAreaRef, newsCardFields } from "./fragments";
+import { byEffectiveDateDesc, effectiveDate, politicalAreaRef, newsCardFields, isListed } from "./fragments";
 
 export const newsQuery = groq`
 *[
@@ -58,6 +58,7 @@ export const newsQuery = groq`
     _type == "news"
     && defined(^.articleSeries._ref)
     && references(^.articleSeries._ref)
+    && (${isListed} || _id == ^._id)
   ] | ${byEffectiveDateDesc} { ${newsCardFields} },
 
   "relatedByPoliticalArea": *[
@@ -65,7 +66,7 @@ export const newsQuery = groq`
     && defined(^.politicalAreas[0]._ref)
     && references(^.politicalAreas[0]._ref)
     && slug.current != ^.slug.current
-    && !(^.isProtected == true && isProtected == true)
+    && ${isListed}
   ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} }
 }
 `;
@@ -104,7 +105,7 @@ export const readMoreNewsQuery = groq`
 *[
   _type == "news"
   && slug.current != $slug
-  && coalesce(isProtected, false) == false
+  && ${isListed}
 ] | order(select(count(politicalAreas[_ref in $areaIds]) > 0 => 1, 0) desc, coalesce(dateOverride, _createdAt) desc)[0...3] {
   ${newsCardFields}
 }
@@ -121,11 +122,13 @@ export const newsListPaginatedQuery = groq`{
     _type == "news"
     && ($areaSlug == null || $areaSlug == "" || $areaSlug in politicalAreas[]->slug.current)
     && ($variant == null || variant == $variant)
+    && ${isListed}
   ] | ${byEffectiveDateDesc}[$start...$end] { ${newsCardFields} },
   "total": count(*[
     _type == "news"
     && ($areaSlug == null || $areaSlug == "" || $areaSlug in politicalAreas[]->slug.current)
     && ($variant == null || variant == $variant)
+    && ${isListed}
   ])
 }`;
 

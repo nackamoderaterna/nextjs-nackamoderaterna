@@ -93,7 +93,6 @@ export async function NewsListing({
                 date={getEffectiveDate(news)}
                 slug={news.slug?.current || ""}
                 excerpt={news.excerpt || ""}
-                isProtected={news.isProtected ?? false}
                 variant={news.variant}
                 politicalAreas={news.politicalAreas}
                 series={news.series}

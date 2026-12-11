@@ -150,7 +150,6 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
                     title={news.title || ""}
                     isLast={index === data.latestNews.length - 1}
                     excerpt={news.excerpt || ""}
-                  isProtected={news.isProtected ?? false}
                   />
                 ))}
               </div>

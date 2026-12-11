@@ -52,7 +52,7 @@ Editors can protect a news article: in the Studio, open the article's **Åtkomst
 
 - Title, date, badges, political areas, excerpt and main image stay public. The body, body images and attached documents are sent only after the right password is entered.
 - Unlocking lasts 30 days in that browser. Changing the password locks everyone out until they enter the new one.
-- Protected articles are `noindex` and left out of the sitemap, and lists and search mark them with a lock.
+- Protected articles are for sharing by link only: they are `noindex` and left out of the sitemap, every news list (news page, news blocks, related and read-more lists, area, category, issue and politician pages) and site search. The filter is `isListed` in `src/lib/queries/fragments.ts`; use it in any new news list. An article in a series still lists itself in its own series sidebar.
 - This is only secure while the dataset is **private** and the site reads it with `SANITY_API_READ_TOKEN`; with a public dataset, anyone can query the content directly.
 
 The code: `src/lib/news-access.ts` (signed access cookies), `src/app/(app)/nyheter/[slug]/actions.ts` (server actions that check the password and return the content) and `src/app/api/nyheter/[slug]/media/[assetId]/route.ts` (serves body images and attachments to visitors with access, so Sanity asset URLs never reach the browser). The gate itself is `src/lib/components/news/ProtectedArticle.tsx`.

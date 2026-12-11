@@ -3,7 +3,7 @@ import { SidebarList, SidebarListItem } from "@/lib/components/shared/SidebarLis
 import { Sidebar } from "@/lib/components/shared/Sidebar";
 import { NewsExpanded } from "@/lib/types/news";
 import { Button } from "@/lib/components/ui/button";
-import { FileDown, Facebook, Instagram, Lock } from "lucide-react";
+import { FileDown, Facebook, Instagram } from "lucide-react";
 import { formatDate } from "@/lib/utils/dateUtils";
 import { ROUTE_BASE } from "@/lib/routes";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
@@ -144,16 +144,7 @@ export function NewsSidebar({ news, currentSlug }: NewsSidebarProps) {
                 return (
                   <SidebarListItem
                     key={item._id}
-                    title={
-                      item.isProtected ? (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Lösenordsskyddad" />
-                          {item.title ?? ""}
-                        </span>
-                      ) : (
-                        item.title ?? ""
-                      )
-                    }
+                    title={item.title ?? ""}
                     description={
                       item.effectiveDate ? (
                         <time dateTime={item.effectiveDate}>

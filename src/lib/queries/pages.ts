@@ -1,5 +1,5 @@
 import { groq } from "next-sanity";
-import { byEffectiveDateDesc, effectiveDate, newsCardFields, politicalAreaRef } from "./fragments";
+import { byEffectiveDateDesc, effectiveDate, newsCardFields, politicalAreaRef, isListed } from "./fragments";
 
 export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][0] {
   _id,
@@ -108,25 +108,25 @@ export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][
     // Resolved items depending on mode (limit: 10)
     "resolvedItems": select(
       // MANUAL
-      mode == "manual" => (items[]->{ ${newsCardFields} })[0...10],
+      mode == "manual" => ((items[]->)[${isListed}]{ ${newsCardFields} })[0...10],
 
       // LATEST
-      mode == "latest" => *[_type == "news"]
+      mode == "latest" => *[_type == "news" && ${isListed}]
         | ${byEffectiveDateDesc}
         [0...10]{ ${newsCardFields} },
 
       // BY POLITICAL AREA
-      mode == "politics" && defined(politicalArea) => *[_type == "news" && references(^.politicalArea._ref)]
+      mode == "politics" && defined(politicalArea) => *[_type == "news" && references(^.politicalArea._ref) && ${isListed}]
         | ${byEffectiveDateDesc}
         [0...10]{ ${newsCardFields} },
 
       // BY GEOGRAPHIC AREA
-      mode == "area" && defined(geographicArea) => *[_type == "news" && references(^.geographicArea._ref)]
+      mode == "area" && defined(geographicArea) => *[_type == "news" && references(^.geographicArea._ref) && ${isListed}]
         | ${byEffectiveDateDesc}
         [0...10]{ ${newsCardFields} },
 
       // DEFAULT → empty array
-       *[_type == "news"]
+       *[_type == "news" && ${isListed}]
         | ${byEffectiveDateDesc}
         [0...10]{ ${newsCardFields} },
     )

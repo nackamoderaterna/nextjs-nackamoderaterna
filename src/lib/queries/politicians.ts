@@ -1,5 +1,5 @@
 import { groq } from "next-sanity";
-import { byEffectiveDateDesc, effectiveDate, politicalAreaRef } from "./fragments";
+import { byEffectiveDateDesc, effectiveDate, politicalAreaRef, isListed } from "./fragments";
 
 // Query to get all politician slugs for static generation
 export const allPoliticianSlugsQuery = groq`*[_type == "politician" && defined(slug.current)] {
@@ -38,7 +38,7 @@ export const politicianBySlugQuery = groq`*[_type == "politician" && slug.curren
   },
   socialLinks,
   pressbilder,
-  "referencedInNews": *[_type == "news" && references(^._id)]
+  "referencedInNews": *[_type == "news" && references(^._id) && ${isListed}]
     | ${byEffectiveDateDesc}[0...10] {
     _id,
     title,
@@ -47,6 +47,5 @@ export const politicianBySlugQuery = groq`*[_type == "politician" && slug.curren
     dateOverride,
     excerpt,
     ${effectiveDate},
-    "isProtected": coalesce(isProtected, false),
   }
 }`;
