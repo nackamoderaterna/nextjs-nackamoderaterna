@@ -7,6 +7,10 @@ interface AnimateOnScrollProps {
   className?: string;
 }
 
+/**
+ * Fades children in when they scroll into view. With reduced motion turned
+ * on, children are shown as is.
+ */
 export function AnimateOnScroll({
   children,
   className = "",
@@ -40,8 +44,8 @@ export function AnimateOnScroll({
       ref={ref}
       className={`${className} ${
         isVisible
-          ? "animate-in fade-in slide-in-from-bottom-6 duration-700"
-          : "opacity-0"
+          ? "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700"
+          : "motion-safe:opacity-0"
       }`}
     >
       {children}

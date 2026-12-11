@@ -16,6 +16,9 @@ import { GeographicalAreasBlock } from "./blocks/GeographicalAreasBlock";
 import { PoliticalIssuesBlock } from "./blocks/PoliticalIssuesBlock";
 import { AnimateOnScroll } from "./shared/AnimateOnScroll";
 
+/** Blocks rendered without the scroll animation, so they show before hydration. */
+const EAGER_BLOCKS = 2;
+
 interface PageBuilderProps {
   blocks: PageBlock[];
 }
@@ -79,17 +82,21 @@ export function PageBuilder({ blocks }: PageBuilderProps) {
 
         const fullBleed = isFullBleed(block);
 
-        return (
-          <AnimateOnScroll key={key}>
-            {fullBleed ? (
-              content
-            ) : (
-              <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {content}
-              </div>
-            )}
-          </AnimateOnScroll>
+        const inner = fullBleed ? (
+          content
+        ) : (
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {content}
+          </div>
         );
+
+        // The first blocks are usually above the fold: render them visible
+        // right away instead of waiting for JavaScript to fade them in.
+        if (index < EAGER_BLOCKS) {
+          return <div key={key}>{inner}</div>;
+        }
+
+        return <AnimateOnScroll key={key}>{inner}</AnimateOnScroll>;
       })}
     </div>
   );
