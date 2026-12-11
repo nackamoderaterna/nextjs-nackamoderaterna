@@ -5,7 +5,7 @@ import Link from "next/link";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import {
   Item,
   ItemContent,
@@ -155,7 +155,8 @@ export default async function PoliticianPage({
       <Breadcrumb items={breadcrumbItems} />
       <JsonLd data={jsonLd} />
       <PageContainer as="div" paddingY="compact">
-        <ContentHero
+        <PageHeader
+          variant="content"
           pageType="Politiker"
           image={politician.image}
           title={politician.name ?? ""}
@@ -195,7 +196,7 @@ export default async function PoliticianPage({
               <InPageNav entries={tocEntries} showLabel={false} />
             ) : null}
           </div>
-        </ContentHero>
+        </PageHeader>
         <div className="mt-8 ">
           <ContentWithSidebar
             mainContent={mainContent}

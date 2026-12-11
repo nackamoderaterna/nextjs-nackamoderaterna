@@ -2,7 +2,7 @@ import { NewsCard } from "@/lib/components/news/NewsCard";
 import { SidebarList, SidebarListItem } from "@/lib/components/shared/SidebarList";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
 import { PolicyList } from "@/lib/components/politics/policyList";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { politicalAreaPageQuery, allPoliticalAreaSlugsQuery } from "@/lib/queries/politik";
 import { globalSettingsQuery, type GlobalSettingsData } from "@/lib/queries/globalSettings";
@@ -182,7 +182,7 @@ export default async function PoliticalAreaSinglePage({ params }: Props) {
       <div className="bg-background flex flex-col">
       <div className="flex-1">
         <PageContainer paddingY="default">
-          <ContentHero pageType="Kategori" icon={data.icon} title={data.name || ""} />
+          <PageHeader variant="content" pageType="Kategori" icon={data.icon} title={data.name || ""} />
 
           <ContentWithSidebar
             mainContent={mainContent}

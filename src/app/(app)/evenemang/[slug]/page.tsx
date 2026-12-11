@@ -24,7 +24,7 @@ import { CalendarDays, CalendarPlus, Clock, MapPin, UserPlus } from "lucide-reac
 import { Button } from "@/lib/components/ui/button";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
 import { organizationId, siteUrl } from "@/lib/site";
@@ -171,7 +171,8 @@ export default async function EventPage({ params }: Props) {
       <Breadcrumb items={breadcrumbItems} />
       <JsonLd data={jsonLd} />
       <PageContainer as="div" paddingY="default">
-        <ContentHero
+        <PageHeader
+          variant="content"
           pageType={`Evenemang${event.isPublic ? " · Publikt" : ""}`}
           title={event.title ?? "Evenemang"}
           image={event.image ?? undefined}

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { NewsCard } from "@/lib/components/news/NewsCard";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { PolicyList } from "@/lib/components/politics/policyList";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
@@ -128,11 +128,12 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
       <div className="bg-background flex flex-col">
       <div className="flex-1">
         <PageContainer paddingY="default">
-          <ContentHero
+          <PageHeader
+            variant="content"
             pageType="Område"
             title={data.name || ""}
             image={data.image}
-            variant="wide"
+            imageSize="wide"
             imagePosition="right"
           />
 

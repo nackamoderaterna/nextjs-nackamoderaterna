@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { NewsCard } from "@/lib/components/news/NewsCard";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { Section } from "@/lib/components/shared/Section";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
@@ -211,7 +211,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
       <div className="bg-background flex flex-col">
       <div className="flex-1">
         <PageContainer paddingY="default">
-          <ContentHero pageType="Sakfråga" title={data.question || ""} />
+          <PageHeader variant="content" pageType="Sakfråga" title={data.question || ""} />
 
           <ContentWithSidebar mainContent={main} sidebarContent={sidebar} />
 
