@@ -12,7 +12,7 @@ import {
 } from "@/lib/components/ui/dropdown-menu";
 import { Badge } from "@/lib/components/ui/badge";
 import { ROUTE_BASE } from "@/lib/routes";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import {
   HelpCircle,
   Tag,
@@ -134,14 +134,13 @@ export const politicalIssuesColumns: ColumnDef<PoliticalIssueWithAreas>[] = [
       return (
         <div className="flex flex-wrap gap-1">
           {areas.map((area: { _id: string; name: string; icon?: { name?: string } | null }) => {
-            const Icon = getLucideIcon(area.icon?.name ?? undefined);
             return (
               <Badge
                 key={area._id}
                 variant="secondary"
                 className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal py-0 px-1.5"
               >
-                {Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null}
+                <CmsIcon name={area.icon?.name} className="size-3" />
                 {area.name}
               </Badge>
             );

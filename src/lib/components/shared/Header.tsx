@@ -18,6 +18,8 @@ import {
 import { SanityImage } from "./SanityImage";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Heart } from "lucide-react";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export default async function Header() {
   const [navigation, globalSettings] = await Promise.all([
@@ -96,7 +98,17 @@ export default async function Header() {
       {/* Full nav: links in a second row (hidden only on small screens) */}
       <div className="hidden sm:block border-t border-gray-200">
         <div className="max-w-7xl mx-auto w-full px-4 py-2 flex justify-start">
-          <MainNav items={navItems} align="left" />
+          <CmsIconsProvider
+            icons={renderCmsIcons(
+              navItems.flatMap((item) =>
+                (item.children ?? []).flatMap((child) =>
+                  (child.children ?? []).map((grandchild) => grandchild.icon?.name)
+                )
+              )
+            )}
+          >
+            <MainNav items={navItems} align="left" />
+          </CmsIconsProvider>
         </div>
       </div>
     </header>

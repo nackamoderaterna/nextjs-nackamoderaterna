@@ -15,7 +15,7 @@ import { Badge } from "@/lib/components/ui/badge";
 import { ROUTE_BASE } from "@/lib/routes";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
 import type { PoliticianWithNamnd } from "@/lib/politicians";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import {
   Check,
   Minus,
@@ -260,14 +260,13 @@ export const politiciansColumns: ColumnDef<PoliticianWithNamnd>[] = [
       return (
         <div className="flex flex-wrap gap-1 max-w-[320px]">
           {items.map(({ name, iconName }) => {
-            const Icon = getLucideIcon(iconName ?? undefined);
             return (
               <Badge
                 key={name}
                 variant="secondary"
                 className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal py-0 px-1.5"
               >
-                {Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null}
+                <CmsIcon name={iconName} className="size-3" />
                 {name}
               </Badge>
             );

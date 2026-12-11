@@ -12,6 +12,8 @@ import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { Section } from "@/lib/components/shared/Section";
 import type { ListingPage } from "@/lib/types/pages";
 import type { PoliticalIssueWithAreas } from "@/lib/components/politics/political-issues-table/types";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
@@ -75,7 +77,15 @@ export default async function PolitikSakfragorPage() {
                 <Skeleton className="h-[400px] w-full rounded-md" />
               </div>
             }>
-              <PoliticalIssuesViewSwitcher data={allIssues} />
+              <CmsIconsProvider
+                icons={renderCmsIcons(
+                  allIssues.flatMap((issue) =>
+                    (issue.politicalAreas ?? []).map((a) => a.icon?.name)
+                  )
+                )}
+              >
+                <PoliticalIssuesViewSwitcher data={allIssues} />
+              </CmsIconsProvider>
             </Suspense>
           </Section>
         )}

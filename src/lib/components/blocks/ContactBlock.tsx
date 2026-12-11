@@ -1,4 +1,4 @@
-import { IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import Block from "./Block";
 import { sanityFetch } from "@/lib/sanity/fetch";
@@ -80,7 +80,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
               <div className="space-y-4">
                 {contactInfo.contactInfo?.email && (
                   <div className="flex items-start gap-3">
-                    <IconMail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <Mail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium mb-1">E-post</p>
                       <Link
@@ -94,7 +94,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                 )}
                 {contactInfo.contactInfo?.phone && (
                   <div className="flex items-start gap-3">
-                    <IconPhone className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <Phone className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium mb-1">Telefon</p>
                       <Link
@@ -111,7 +111,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                   return (
                     postAddr && (
                       <div className="flex items-start gap-3">
-                        <IconMapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                         <div>
                           <p className="text-sm font-medium mb-1">Postadress</p>
                           <p className="text-sm text-muted-foreground">
@@ -132,7 +132,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                   return (
                     visitingAddr && (
                       <div className="flex items-start gap-3">
-                        <IconMapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                         <div>
                           <p className="text-sm font-medium mb-1">Besöksadress</p>
                           <p className="text-sm text-muted-foreground">

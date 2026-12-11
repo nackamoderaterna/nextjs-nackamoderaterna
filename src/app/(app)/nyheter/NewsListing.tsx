@@ -13,6 +13,8 @@ import type { ListingPage } from "@/lib/types/pages";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { EmptyState } from "@/lib/components/shared/EmptyState";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 type NewsListItem = Pick<
   News,
@@ -97,7 +99,11 @@ export async function NewsListing({
       intro={listing?.intro}
       fallbackTitle="Nyheter"
     >
-      <NewsFilters politicalAreas={politicalAreas || []} />
+      <CmsIconsProvider
+        icons={renderCmsIcons((politicalAreas || []).map((a) => a.icon?.name))}
+      >
+        <NewsFilters politicalAreas={politicalAreas || []} />
+      </CmsIconsProvider>
       {newsList.length === 0 ? (
         <EmptyState message="Inga nyheter tillgängliga för tillfället." />
       ) : (

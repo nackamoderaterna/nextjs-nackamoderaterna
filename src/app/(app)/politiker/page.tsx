@@ -19,6 +19,8 @@ import type { ListingPage } from "@/lib/types/pages";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
 import { Suspense } from "react";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
@@ -106,6 +108,13 @@ export default async function PoliticiansPage() {
             </div>
           </div>
         }>
+        <CmsIconsProvider
+          icons={renderCmsIcons(
+            politicians.flatMap((p) =>
+              (p.politicalAreas ?? []).map((a) => a.politicalArea?.icon?.name)
+            )
+          )}
+        >
         <PoliticiansViewSwitcher politicians={politicians}>
         {/* 1. Kommunalråd */}
         {(grouped.kommunalrad.president.length > 0 ||
@@ -186,6 +195,7 @@ export default async function PoliticiansPage() {
           <EmptyState message="Inga politiker tillgängliga för tillfället." />
         )}
         </PoliticiansViewSwitcher>
+        </CmsIconsProvider>
         </Suspense>
       </ListingPageLayout>
     </div>

@@ -17,7 +17,7 @@ import {
   ComboboxList,
   ComboboxItem,
 } from "@/lib/components/ui/combobox";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import {
   buildNewsFilterUrl,
   parseNewsFilterParams,
@@ -104,13 +104,13 @@ export function NewsFilters({ politicalAreas }: NewsFiltersProps) {
           <ComboboxEmpty>Inga kategorier hittades.</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => {
-              const Icon = getLucideIcon(getCategoryIconName(item));
               return (
                 <ComboboxItem key={item} value={item}>
                   <span className="flex items-center gap-2">
-                    {Icon ? (
-                      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    ) : null}
+                    <CmsIcon
+                      name={getCategoryIconName(item)}
+                      className="size-4 text-muted-foreground"
+                    />
                     {getCategoryName(item)}
                   </span>
                 </ComboboxItem>

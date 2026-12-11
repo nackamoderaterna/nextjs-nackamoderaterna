@@ -20,7 +20,7 @@ import {
   ComboboxItem,
   ComboboxValue,
 } from "@/lib/components/ui/combobox";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import { Tag, MapPin, SlidersHorizontal, X } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -45,12 +45,9 @@ function CategoryItemContent({
   iconName?: string | null;
   className?: string;
 }) {
-  const Icon = getLucideIcon(iconName ?? undefined);
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
-      {Icon ? (
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      ) : null}
+      <CmsIcon name={iconName} className="size-3.5 text-muted-foreground" />
       {name}
     </span>
   );
