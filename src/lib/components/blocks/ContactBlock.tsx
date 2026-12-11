@@ -8,7 +8,7 @@ import { ContactForm } from "../shared/ContactForm";
 import { getBlockHeading } from "./BlockHeading";
 import { cn } from "@/lib/utils";
 
-interface ContactBlockProps {
+export interface ContactBlockProps {
   _type: "block.contact";
   heading?:
     | { title?: string | null; subtitle?: string | null; anchorId?: { current?: string | null } | null }

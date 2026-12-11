@@ -51,3 +51,9 @@ export interface Role {
   description: string;
   href?: string;
 }
+
+/**
+ * Portable Text as the queries return it: text blocks plus custom blocks
+ * (images, quotes, …). Accepted by <PortableText value={…} />.
+ */
+export type RichText = Array<{ _type: string; _key?: string; [key: string]: unknown }>;

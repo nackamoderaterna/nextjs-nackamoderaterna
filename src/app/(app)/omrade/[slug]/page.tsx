@@ -22,7 +22,7 @@ import {
   PoliticalIssue,
 } from "~/sanity.types";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
-import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
+import { cleanInvisibleUnicode } from "@/lib/politicians";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
@@ -42,7 +42,9 @@ export async function generateStaticParams() {
 export type GeographicalAreaPage = Omit<GeographicalArea, never> & {
   latestNews: News[];
   politicalIssues: PoliticalIssue[];
-  politicians: Politician[];
+  politicians: Array<
+    Pick<Politician, "_id" | "name" | "slug" | "image" | "email" | "phone">
+  >;
 };
 
 interface Props {
@@ -90,26 +92,13 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
     notFound();
   }
 
-  // Clean politician data (query returns Politician; cleanPoliticianData expects PoliticianWithNamnd)
-  const cleanedPoliticians = (
-    data.politicians as unknown as PoliticianWithNamnd[]
-  ).map(cleanPoliticianData);
-
-  // Sort politicians: 1) Kommunalråd, 2) Nämnd leaders, 3) Party board, 4) The rest
-  // Within each group, sort alphabetically by name
-  const sortedPoliticians = [...cleanedPoliticians].sort((a, b) => {
-    const getPriority = (p: typeof a) => {
-      if (p.kommunalrad?.active) return 1;
-      if (p.namndPositions?.some((n) => n.isLeader === true)) return 2;
-      if (p.partyBoard?.active) return 3;
-      return 4;
-    };
-
-    const priorityA = getPriority(a);
-    const priorityB = getPriority(b);
-    if (priorityA !== priorityB) return priorityA - priorityB;
-    return (a.name || "").localeCompare(b.name || "", "sv");
-  });
+  // The query fetches no roles, so local politicians are listed by name.
+  const sortedPoliticians = (data.politicians ?? [])
+    .map((politician) => ({
+      ...politician,
+      name: cleanInvisibleUnicode(politician.name),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "sv"));
 
   const main = data.description ? (
     <div>

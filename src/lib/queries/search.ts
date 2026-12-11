@@ -66,11 +66,11 @@ export const searchQuery = groq`
 `;
 
 export interface SearchData {
-  politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
-  events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: any }>;
-  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: any; isProtected?: boolean }>;
+  politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
+  events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: SearchItem["image"] }>;
+  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: SearchItem["image"]; isProtected?: boolean }>;
   politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string }>;
-  geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
+  geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
   politicalIssues: Array<{ _id: string; question?: string; slug?: { current: string }; description?: string; featured?: boolean; fulfilled?: boolean; searchText?: string }>;
 }
 

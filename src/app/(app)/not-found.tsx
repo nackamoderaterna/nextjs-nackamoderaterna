@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { groq } from "next-sanity";
@@ -31,8 +32,7 @@ type KommunalradPolitician = {
   _id: string;
   name?: string | null;
   slug?: { current?: string } | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
+  image?: SanityImageSource | null;
   email?: string | null;
   phone?: string | null;
   role?: string | null;
@@ -42,8 +42,7 @@ type ContactEntry = {
   id: string;
   name?: string | null;
   slug?: string | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
+  image?: SanityImageSource | null;
   email?: string | null;
   phone?: string | null;
 };

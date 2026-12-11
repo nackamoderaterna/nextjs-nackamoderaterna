@@ -26,11 +26,9 @@ import { X } from "lucide-react";
 
 interface PoliticalArea {
   _id: string;
-  name?: string;
-  title?: string;
-  slug?: {
-    current: string;
-  };
+  name?: string | null;
+  title?: string | null;
+  slug?: { current?: string } | null;
   icon?: { name?: string | null } | null;
 }
 
@@ -54,7 +52,9 @@ export function NewsFilters({ politicalAreas }: NewsFiltersProps) {
   const hasActiveFilters = !!selectedArea || selectedType !== "all";
 
   const categories = politicalAreas.filter((area) => area.slug?.current);
-  const categorySlugs = categories.map((area) => area.slug!.current);
+  const categorySlugs = categories.flatMap((area) =>
+    area.slug?.current ? [area.slug.current] : [],
+  );
   const getCategoryName = (slug: string) =>
     categories.find((a) => a.slug?.current === slug)?.name ||
     categories.find((a) => a.slug?.current === slug)?.title ||

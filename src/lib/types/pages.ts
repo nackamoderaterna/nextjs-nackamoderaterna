@@ -1,4 +1,5 @@
 import type { PageBlock } from "./types";
+import type { RichText } from "@/lib/types/shared";
 
 /**
  * Shared types for Sanity pages and listing pages.
@@ -37,7 +38,7 @@ export type PageModalData = {
   storageKey?: string;
   title?: string;
   /** Portable text content (PortableText value). */
-  content?: any[];
+  content?: RichText;
   primaryButton?: { label?: string; href?: string };
   secondaryButton?: { label?: string; href?: string };
 };

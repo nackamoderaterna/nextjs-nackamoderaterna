@@ -1,16 +1,18 @@
 import { PortableText } from "next-sanity";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
+import type { RichText } from "@/lib/types/shared";
 import Block from "./Block";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { SanityImage } from "../shared/SanityImage";
 import { portableTextComponents } from "../shared/PortableTextComponents";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
 
-interface TwoColumnBlockProps {
+export interface TwoColumnBlockProps {
   _type: "block.twoColumn";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   innerTitle?: string | null;
-  image: any;
-  content: any[];
+  image: SanityImageSource & { alt?: string | null };
+  content: RichText;
   imagePosition?: "left" | "right";
   verticalAlignment?: "top" | "center" | "bottom";
   textAlignment?: "left" | "center" | "right";
@@ -47,7 +49,7 @@ export function TextMediaBlock({ block }: { block: TwoColumnBlockProps }) {
     <div className="rounded overflow-hidden relative aspect-[4/3] md:aspect-auto md:h-full md:min-h-68">
       <SanityImage
         image={block.image}
-        alt={block.image?.alt || ""}
+        alt={block.image.alt || ""}
         fill
         sizes="(max-width: 768px) 100vw, 50vw"
         className="object-cover"

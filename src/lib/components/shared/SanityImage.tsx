@@ -1,9 +1,10 @@
 import { buildImageUrl } from "@/lib/sanity/image";
 import { getObjectPositionFromHotspot } from "@/lib/sanity/imageHotspot";
 import Image from "next/image";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 
 type SanityImageProps = {
-  image: any;
+  image: SanityImageSource;
   alt?: string;
   width?: number;
   height?: number;
@@ -55,7 +56,11 @@ export function SanityImage({
   }
 
   const objectPosition = getObjectPositionFromHotspot(image);
-  const imageAlt = alt || image.alt || "";
+  const imageAlt =
+    alt ||
+    (typeof image === "object" && "alt" in image && typeof image.alt === "string"
+      ? image.alt
+      : "");
   // Use className if it sets object-fit, otherwise default to object-cover
   const objectFitClass = className.includes("object-")
     ? className

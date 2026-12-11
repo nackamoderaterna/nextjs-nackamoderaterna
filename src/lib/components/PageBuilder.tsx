@@ -1,7 +1,7 @@
 import { TextBlock } from "./blocks/textBlock";
 import { ImageBlock } from "./blocks/imageBlock";
 import VideoBlock from "./blocks/videoBlock";
-import { PageBlock } from "@/lib/types/types";
+import type { PageBlock } from "@/lib/types/types";
 import { PoliticianReferenceBlock } from "./blocks/PoliticianReference";
 import { NewsBlock } from "./blocks/NewsBlock";
 import { StatsBlock } from "./blocks/StatsBlock";
@@ -25,43 +25,42 @@ interface PageBuilderProps {
 
 function isFullBleed(block: PageBlock): boolean {
   return (
-    block._type === "block.cta" &&
-    ((block as any).layout ?? "fullWidth") === "fullWidth"
+    block._type === "block.cta" && (block.layout ?? "fullWidth") === "fullWidth"
   );
 }
 
 function renderBlock(block: PageBlock) {
   switch (block._type) {
     case "block.text":
-      return <TextBlock block={block as any} />;
+      return <TextBlock block={block} />;
     case "block.image":
-      return <ImageBlock block={block as any} />;
+      return <ImageBlock block={block} />;
     case "block.video":
-      return <VideoBlock block={block as any} />;
+      return <VideoBlock block={block} />;
     case "block.politician":
-      return <PoliticianReferenceBlock block={block as any} />;
+      return <PoliticianReferenceBlock block={block} />;
     case "block.news":
-      return <NewsBlock block={block as any} />;
+      return <NewsBlock block={block} />;
     case "block.cta":
-      return <CTABlock block={block as any} />;
+      return <CTABlock block={block} />;
     case "block.stats":
-      return <StatsBlock block={block as any} />;
+      return <StatsBlock block={block} />;
     case "block.twoColumn":
-      return <TextMediaBlock block={block as any} />;
+      return <TextMediaBlock block={block} />;
     case "block.accordion":
-      return <AccordionBlock block={block as any} />;
+      return <AccordionBlock block={block} />;
     case "block.quote":
-      return <QuoteBlock block={block as any} />;
+      return <QuoteBlock block={block} />;
     case "block.imageGallery":
-      return <ImageGalleryBlock block={block as any} />;
+      return <ImageGalleryBlock block={block} />;
     case "block.contact":
-      return <ContactBlock block={block as any} />;
+      return <ContactBlock block={block} />;
     case "block.politicalAreas":
-      return <PoliticalAreasBlock block={block as any} />;
+      return <PoliticalAreasBlock block={block} />;
     case "block.geographicalAreas":
-      return <GeographicalAreasBlock block={block as any} />;
+      return <GeographicalAreasBlock block={block} />;
     case "block.politicalIssues":
-      return <PoliticalIssuesBlock block={block as any} />;
+      return <PoliticalIssuesBlock block={block} />;
     default:
       return null;
   }
@@ -75,7 +74,7 @@ export function PageBuilder({ blocks }: PageBuilderProps) {
   return (
     <div className="flex flex-col gap-8 md:gap-12">
       {blocks.map((block, index) => {
-        const key = (block as any)._id || `${block._type}-${index}`;
+        const key = `${block._type}-${index}`;
         const content = renderBlock(block);
 
         if (!content) return null;

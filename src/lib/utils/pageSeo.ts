@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import { generateMetadata as generateBaseMetadata, getGlobalSeoDefaults } from "./seo";
 import { buildImageUrl } from "@/lib/sanity/image";
 import type { PageData } from "@/lib/types/pages";
+import type { PageBlock } from "@/lib/types/types";
+import type { BlockText } from "~/sanity.types";
 import { portableTextToPlainText } from "./portableText";
 import { siteName } from "@/lib/site";
 
@@ -9,11 +11,13 @@ import { siteName } from "@/lib/site";
  * Extracts a plain text description from page blocks for SEO fallback.
  * Looks for text content in the first text block.
  */
-function extractDescriptionFromBlocks(blocks: any[] | null = []): string | undefined {
+function extractDescriptionFromBlocks(
+  blocks: PageBlock[] | null | undefined,
+): string | undefined {
   if (!Array.isArray(blocks)) return undefined;
 
   const textBlock = blocks.find(
-    (block) => block._type === "block.text" && block.content
+    (block): block is BlockText => block._type === "block.text" && !!block.content,
   );
   if (textBlock?.content) {
     return portableTextToPlainText(textBlock.content, 160);

@@ -1,8 +1,11 @@
 import type { Role } from "@/lib/types/shared";
-import { positionTitles } from "../politicians";
+import { positionTitles, type PoliticianWithNamnd } from "../politicians";
 
 interface MapRolesArgs {
-  politician: any;
+  politician: Pick<
+    PoliticianWithNamnd,
+    "kommunalrad" | "partyBoard" | "kommunfullmaktige" | "namndPositions"
+  >;
 }
 
 export function mapPoliticianRoles({ politician }: MapRolesArgs): Role[] {
@@ -39,8 +42,8 @@ export function mapPoliticianRoles({ politician }: MapRolesArgs): Role[] {
     });
   }
 
-  if (politician.namndPositions?.length > 0) {
-    politician.namndPositions.forEach((pos: any) => {
+  if (politician.namndPositions?.length) {
+    politician.namndPositions.forEach((pos) => {
       if (!pos.namnd?.title) return;
       roles.push({
         title: pos.namnd.title,

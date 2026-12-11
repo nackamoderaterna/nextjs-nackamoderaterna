@@ -67,7 +67,7 @@ export async function generateMetadata({
     url: `${ROUTE_BASE.NEWS}/${slug}`,
     type: "article",
     publishedTime: news.effectiveDate,
-    modifiedTime: (news as unknown as { _updatedAt?: string })._updatedAt,
+    modifiedTime: news._updatedAt,
   });
 
   // Keep protected articles out of search results.
@@ -117,7 +117,7 @@ export default async function NewsArticlePage({
     headline: news.title,
     datePublished: news.effectiveDate,
     dateModified:
-      (news as unknown as { _updatedAt?: string })._updatedAt ||
+      news._updatedAt ||
       news.effectiveDate,
     image: imageUrl,
     description: news.excerpt || undefined,

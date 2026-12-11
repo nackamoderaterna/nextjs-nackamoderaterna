@@ -1,15 +1,16 @@
 import Block from "./Block";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { SanityImage } from "../shared/SanityImage";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
 
-interface QuoteBlockProps {
+export interface QuoteBlockProps {
   _type: "block.quote";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   quote: string;
   author?: string;
   authorTitle?: string;
-  authorImage?: any;
+  authorImage?: SanityImageSource | null;
   alignment?: "left" | "center" | "right";
 }
 

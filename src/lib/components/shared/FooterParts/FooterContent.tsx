@@ -1,8 +1,9 @@
-import { PortableText, PortableTextBlock } from "next-sanity";
+import { PortableText } from "next-sanity";
+import type { RichText } from "@/lib/types/shared";
 import { portableTextComponents } from "../PortableTextComponents";
 
 interface FooterContentProps {
-  content: PortableTextBlock[];
+  content: RichText;
 }
 
 export function FooterContent({ content }: FooterContentProps) {

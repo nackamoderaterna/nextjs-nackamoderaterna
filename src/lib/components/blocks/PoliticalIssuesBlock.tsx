@@ -27,7 +27,7 @@ interface PoliticalIssueData {
   }>;
 }
 
-interface PoliticalIssuesBlockProps {
+export interface PoliticalIssuesBlockProps {
   _type: "block.politicalIssues";
   heading?: { title?: string | null; subtitle?: string | null };
   mode?: "manual" | "allFeatured" | "byCategory";

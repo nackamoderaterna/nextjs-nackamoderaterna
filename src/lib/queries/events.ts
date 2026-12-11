@@ -1,4 +1,22 @@
 import { groq } from "next-sanity";
+import type { Event } from "~/sanity.types";
+
+/** One event as eventProjection returns it (typegen can't type the built query). */
+export type EventListItem = Pick<
+  Event,
+  "_id" | "title" | "slug" | "startDate" | "endDate" | "image" | "location" | "isPublic"
+> & {
+  eventType?: {
+    _id: string;
+    name?: string | null;
+    slug?: { current?: string } | null;
+    color?: string | null;
+  } | null;
+  registrationUrl?: string | null;
+  plainDescription?: string | null;
+};
+
+export type EventsPage = { items: EventListItem[]; total: number };
 
 export const eventTypesQuery = groq`
   *[_type == "eventType"] | order(name asc) { _id, name, slug, color }

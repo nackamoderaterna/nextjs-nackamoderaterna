@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import {
   Item,
   ItemContent,
@@ -10,7 +11,7 @@ import { ROUTE_BASE } from "@/lib/routes";
 
 interface GeographicalAreaCardProps {
   title: string;
-  image: any;
+  image?: SanityImageSource | null;
   slug: string;
   className?: string;
 }

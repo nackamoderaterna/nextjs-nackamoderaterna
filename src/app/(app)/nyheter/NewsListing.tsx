@@ -1,4 +1,4 @@
-import { NewsCard, type SeriesRef } from "@/lib/components/news/NewsCard";
+import { NewsCard } from "@/lib/components/news/NewsCard";
 import { Pagination } from "@/lib/components/news/Pagination";
 import { NewsFilters } from "@/lib/components/news/NewsFilters";
 import { sanityFetch } from "@/lib/sanity/fetch";
@@ -7,7 +7,10 @@ import {
   allPoliticalAreasQuery,
 } from "@/lib/queries/nyheter";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { News } from "~/sanity.types";
+import type {
+  AllPoliticalAreasQueryResult,
+  NewsListPaginatedQueryResult,
+} from "~/sanity.types";
 import type { NewsVariant } from "@/lib/types/news";
 import type { ListingPage } from "@/lib/types/pages";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
@@ -15,34 +18,6 @@ import { EmptyState } from "@/lib/components/shared/EmptyState";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
 import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
-
-type NewsListItem = Pick<
-  News,
-  | "_id"
-  | "title"
-  | "slug"
-  | "excerpt"
-  | "mainImage"
-  | "_createdAt"
-  | "dateOverride"
-  | "_updatedAt"
-  | "_rev"
-> & {
-  effectiveDate: string;
-  isProtected?: boolean;
-  variant?: NewsVariant;
-  politicalAreas?: Array<{
-    _id: string;
-    name: string;
-    slug?: { current: string } | null;
-  }>;
-  series?: SeriesRef | null;
-};
-
-type NewsListPaginatedResult = {
-  items: NewsListItem[];
-  total: number;
-};
 
 const ITEMS_PER_PAGE = 10;
 const VALID_VARIANTS = ["default", "debate", "pressrelease"] as const;
@@ -66,13 +41,13 @@ export async function NewsListing({
   const end = start + ITEMS_PER_PAGE;
 
   const [result, politicalAreas, listing] = await Promise.all([
-    sanityFetch<NewsListPaginatedResult>(newsListPaginatedQuery, {
+    sanityFetch<NewsListPaginatedQueryResult>(newsListPaginatedQuery, {
         start,
         end,
         areaSlug: areaSlug || null,
         variant: variantFilter,
       }, ["news"]),
-    sanityFetch<any[]>(allPoliticalAreasQuery, {}, ["news", "politics"]),
+    sanityFetch<AllPoliticalAreasQueryResult>(allPoliticalAreasQuery, {}, ["news", "politics"]),
     sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "news" }, ["listing-pages"]),
   ]);
 

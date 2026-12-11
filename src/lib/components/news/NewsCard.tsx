@@ -8,15 +8,15 @@ import { ROUTE_BASE } from "@/lib/routes";
 
 export type PoliticalAreaRef = {
   _id: string;
-  name: string;
-  slug?: { current: string } | null;
+  name?: string | null;
+  slug?: { current?: string } | null;
   icon?: { name?: string | null } | null;
 };
 
 export type SeriesRef = {
   _id: string;
-  title?: string;
-  slug?: { current: string } | null;
+  title?: string | null;
+  slug?: { current?: string } | null;
 };
 
 interface NewsCardProps {

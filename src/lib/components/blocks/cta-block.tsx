@@ -17,7 +17,7 @@ interface ButtonAction {
   icon?: { name?: string | null } | null;
 }
 
-interface CTABlockProps {
+export interface CTABlockProps {
   _type: "block.cta";
   layout?: "fullWidth" | "contained";
   heading?: { title?: string | null; subtitle?: string | null } | string;

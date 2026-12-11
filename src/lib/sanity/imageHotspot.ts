@@ -1,15 +1,17 @@
-// lib/sanity/imageHotspot.ts
-export function getObjectPositionFromHotspot(image: any): string {
+type WithHotspot = { hotspot?: { x?: number; y?: number } | null };
+
+/** CSS object-position for an image's hotspot ("center center" without one). */
+export function getObjectPositionFromHotspot(image: unknown): string {
+  const hotspot =
+    image && typeof image === "object" && "hotspot" in image
+      ? (image as WithHotspot).hotspot
+      : undefined;
   // Check if we have valid hotspot data
-  if (
-    !image?.hotspot ||
-    typeof image.hotspot.x !== "number" ||
-    typeof image.hotspot.y !== "number"
-  ) {
-    return "center center"; // Better default
+  if (typeof hotspot?.x !== "number" || typeof hotspot?.y !== "number") {
+    return "center center";
   }
 
-  const { x, y } = image.hotspot;
+  const { x, y } = hotspot;
 
   // Clamp values to 0-1 range (safety check)
   const clampedX = Math.max(0, Math.min(1, x));

@@ -1,14 +1,11 @@
 "use server";
 
-import { buildPaginatedEventsQuery } from "@/lib/queries/events";
+import { buildPaginatedEventsQuery, type EventsPage } from "@/lib/queries/events";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import type { Event } from "~/sanity.types";
 
 const PAGE_SIZE = 10;
 const MAX_START = 5000;
 const SLUG_PATTERN = /^[a-z0-9-]{1,96}$/;
-
-export type EventsPage = { items: Event[]; total: number };
 
 /**
  * Loads the next page of events for the "Visa fler" button on /evenemang.

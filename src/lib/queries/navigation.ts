@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import type { RichText } from "@/lib/types/shared";
 import { MenuItem } from "~/sanity.types";
 import menuItem from "~/sanity/schemas/objects/menuItem";
 import { ROUTE_BASE } from "@/lib/routes";
@@ -127,7 +128,7 @@ export interface FooterColumn {
 export interface FooterData {
   _id: string;
   columns?: FooterColumn[];
-  footerText?: any[];
+  footerText?: RichText;
   legalText?: string;
 }
 

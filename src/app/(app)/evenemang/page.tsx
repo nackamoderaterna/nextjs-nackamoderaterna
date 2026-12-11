@@ -9,7 +9,7 @@ import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
-import { Event } from "~/sanity.types";
+import type { EventsPage as EventsPageData } from "@/lib/queries/events";
 import type { ListingPage } from "@/lib/types/pages";
 import { ROUTE_BASE } from "@/lib/routes";
 import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
@@ -59,8 +59,8 @@ export default async function EventsPage({
   const [listing, eventTypes, upcomingData, pastData] = await Promise.all([
     sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "events" }, ["listing-pages"], EVENTS_CACHE_SECONDS),
     sanityFetch<EventTypeDoc[]>(eventTypesQuery, {}, ["events"], EVENTS_CACHE_SECONDS),
-    sanityFetch<{ items: Event[]; total: number }>(upcomingQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
-    sanityFetch<{ items: Event[]; total: number }>(pastQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventsPageData>(upcomingQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventsPageData>(pastQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
   ]);
 
   const breadcrumbItems: BreadcrumbItem[] = [
