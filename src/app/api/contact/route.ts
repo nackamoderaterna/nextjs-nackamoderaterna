@@ -1,7 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { contactFormSchema } from "@/lib/validation/contact";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Created on first use, so the build doesn't need RESEND_API_KEY.
+let resendClient: Resend | null = null;
+function getResend(): Resend {
+  resendClient ??= new Resend(process.env.RESEND_API_KEY);
+  return resendClient;
+}
+
+/** Escapes a value for use in the HTML email body. */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // Shared validation regexes
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -135,36 +151,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { name, email, phone, message } = await request.json();
+    const body = await request.json().catch(() => null);
 
-    // Validate input
-    if (!name || !email || !message) {
+    // Honeypot: a filled-in hidden field means a bot. Pretend it worked.
+    if (body && typeof body.website === "string" && body.website.trim() !== "") {
       return NextResponse.json(
-        { error: "Alla fält är obligatoriska" },
+        { message: "Meddelandet har skickats!", success: true },
+        { status: 200 }
+      );
+    }
+
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Ogiltiga uppgifter" }, { status: 400 });
+    }
+
+    const parsed = contactFormSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Ogiltiga uppgifter" },
         { status: 400 }
       );
     }
 
-    if (name.length < 2) {
-      return NextResponse.json(
-        { error: "Namnet måste vara minst 2 tecken" },
-        { status: 400 }
-      );
-    }
-
-    if (message.length < 10) {
-      return NextResponse.json(
-        { error: "Meddelandet måste vara minst 10 tecken" },
-        { status: 400 }
-      );
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
-      return NextResponse.json(
-        { error: "Ogiltig e-postadress" },
-        { status: 400 }
-      );
-    }
+    const { name, email, message } = parsed.data;
+    const phone = parsed.data.phone || undefined;
 
     // Check if Resend API key is configured
     if (!process.env.RESEND_API_KEY) {
@@ -198,24 +208,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Send email
-    const { data, error } = await resend.emails.send({
+    const safe = {
+      name: escapeHtml(name),
+      email: escapeHtml(email),
+      phone: phone ? escapeHtml(phone) : undefined,
+      message: escapeHtml(message).replace(/\n/g, "<br>"),
+    };
+
+    const { error } = await getResend().emails.send({
       from: fromEmail,
       to: recipientEmail,
       replyTo: email,
-      subject: `Nytt meddelande från ${name}`,
+      subject: `Nytt meddelande från ${name.replace(/[\r\n]+/g, " ")}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333; border-bottom: 2px solid #0066cc; padding-bottom: 10px;">
             Nytt meddelande från kontaktformuläret
           </h2>
           <div style="margin: 20px 0;">
-            <p><strong>Från:</strong> ${name}</p>
-            <p><strong>E-post:</strong> ${email}</p>
-            <p><strong>Telefon:</strong> ${phone}</p>
+            <p><strong>Från:</strong> ${safe.name}</p>
+            <p><strong>E-post:</strong> ${safe.email}</p>
+            ${safe.phone ? `<p><strong>Telefon:</strong> ${safe.phone}</p>` : ""}
           </div>
           <div style="margin: 20px 0; padding: 15px; background-color: #f5f5f5; border-left: 4px solid #0066cc;">
             <p><strong>Meddelande:</strong></p>
-            <p style="white-space: pre-wrap;">${message.replace(/\n/g, "<br>")}</p>
+            <p style="white-space: pre-wrap;">${safe.message}</p>
           </div>
           <p style="color: #666; font-size: 12px; margin-top: 30px;">
             Detta meddelande skickades via kontaktformuläret på nackamoderaterna.se
@@ -227,8 +244,7 @@ Nytt meddelande från kontaktformuläret
 
 Från: ${name}
 E-post: ${email}
-Telefon: ${phone}
-Meddelande:
+${phone ? `Telefon: ${phone}\n` : ""}Meddelande:
 ${message}
 
 ---

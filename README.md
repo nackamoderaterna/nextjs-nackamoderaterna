@@ -81,6 +81,8 @@ The contact form (`/kontakt` and the contact block) sends email through [Resend]
 3. Set `RESEND_FROM_EMAIL` to an address on that domain, as `noreply@nackamoderaterna.se` or `"Name <noreply@nackamoderaterna.se>"`. For testing, Resend's `onboarding@resend.dev` works without a verified domain.
 4. Set `CONTACT_EMAIL` to the address that should receive submissions.
 
+Form fields are validated with the same rules on the client and the server (`src/lib/validation/contact.ts`): name up to 100 characters, email up to 254, phone up to 30 and message 10–5,000. All values are HTML-escaped in the email. A hidden honeypot field (`website`) catches simple bots: when it is filled in, the server answers as if it sent the message but doesn't.
+
 The form is rate-limited to 5 submissions per IP address per 15 minutes. That limit is kept in memory, so it doesn't hold across Vercel's serverless instances; real rate limiting needs a Vercel Firewall rule for `POST /api/contact`.
 
 ## Deployment
