@@ -223,7 +223,8 @@ export default async function NewsArticlePage({
                               date={item.effectiveDate}
                               slug={item.slug?.current || ""}
                               excerpt={item.excerpt || ""}
-                            />
+                            isProtected={item.isProtected ?? false}
+                          />
                           ))}
                         </div>
                       </div>
@@ -263,7 +264,8 @@ export default async function NewsArticlePage({
                       date={item.effectiveDate}
                       slug={item.slug?.current || ""}
                       excerpt={item.excerpt || ""}
-                    />
+                    isProtected={item.isProtected ?? false}
+                  />
                   ))}
                 </div>
               </div>

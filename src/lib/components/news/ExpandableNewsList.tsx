@@ -1,10 +1,7 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { Button } from "@/lib/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { NewsCard } from "./NewsCard";
+import { ExpandableMore } from "./ExpandableMore";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { ROUTE_BASE } from "@/lib/routes";
 
@@ -16,6 +13,7 @@ export type ExpandableNewsItem = {
   dateOverride?: string | null;
   _createdAt?: string;
   effectiveDate?: string;
+  isProtected?: boolean | null;
 };
 
 interface ExpandableNewsListProps {
@@ -36,7 +34,6 @@ export function ExpandableNewsList({
   titleAction,
   className,
 }: ExpandableNewsListProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
   const initialItems = items.slice(0, initialVisible);
   const moreItems = items.slice(initialVisible);
   const hasMore = moreItems.length > 0;
@@ -67,49 +64,27 @@ export function ExpandableNewsList({
             slug={item.slug?.current || ""}
             title={item.title || ""}
             excerpt={item.excerpt || ""}
+            isProtected={item.isProtected ?? false}
           />
         ))}
       </div>
 
       {hasMore && (
-        <>
-          <div
-            className={`
-              overflow-hidden transition-[max-height] duration-300 ease-in-out
-              ${isExpanded ? "max-h-[5000px]" : "max-h-0"}
-            `}
-            {...(!isExpanded ? { inert: true } : undefined)}
-          >
-            <div className="grid border-t border-border">
-              {moreItems.map((item, index) => (
-                <NewsCard
-                  key={item._id}
-                  isLast={index === moreItems.length - 1}
-                  date={getEffectiveDate(item)}
-                  slug={item.slug?.current || ""}
-                  title={item.title || ""}
-                  excerpt={item.excerpt || ""}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="flex justify-center pt-6">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="gap-2"
-            >
-              {isExpanded ? "Visa färre" : "Visa fler"}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  isExpanded ? "rotate-180" : ""
-                }`}
+        <ExpandableMore>
+          <div className="grid border-t border-border">
+            {moreItems.map((item, index) => (
+              <NewsCard
+                key={item._id}
+                isLast={index === moreItems.length - 1}
+                date={getEffectiveDate(item)}
+                slug={item.slug?.current || ""}
+                title={item.title || ""}
+                excerpt={item.excerpt || ""}
+                isProtected={item.isProtected ?? false}
               />
-            </Button>
+            ))}
           </div>
-        </>
+        </ExpandableMore>
       )}
     </div>
   );

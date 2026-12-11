@@ -32,6 +32,7 @@ export const searchQuery = groq`
     slug,
     excerpt,
     mainImage{ ..., hotspot, crop },
+    "isProtected": coalesce(isProtected, false),
     "searchText": coalesce(title, "") + " " + coalesce(excerpt, "")
   },
   "politicalAreas": *[_type == "politicalArea"] {
@@ -67,7 +68,7 @@ export const searchQuery = groq`
 export interface SearchData {
   politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
   events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: any }>;
-  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: any }>;
+  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: any; isProtected?: boolean }>;
   politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string }>;
   geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
   politicalIssues: Array<{ _id: string; question?: string; slug?: { current: string }; description?: string; featured?: boolean; fulfilled?: boolean; searchText?: string }>;
@@ -112,6 +113,7 @@ export function buildSearchItems(data: SearchData): SearchItem[] {
       url: `${ROUTE_BASE.NEWS}/${item.slug?.current || ""}`,
       searchText: item.searchText,
       image: item.mainImage,
+      ...(item.isProtected && { isProtected: true }),
     });
   });
 

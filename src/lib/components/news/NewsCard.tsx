@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/utils/dateUtils";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { NewsVariantBadge } from "./NewsVariantBadge";
 import { CategoryBadge } from "@/lib/components/politics/CategoryBadge";
 import type { NewsVariant } from "@/lib/types/news";
@@ -29,6 +29,8 @@ interface NewsCardProps {
   politicalAreas?: PoliticalAreaRef[] | null;
   series?: SeriesRef | null;
   headingLevel?: "h2" | "h3";
+  /** Shows a lock and "Lösenordsskyddad" next to the date. */
+  isProtected?: boolean;
 }
 
 export function NewsCard({
@@ -41,6 +43,7 @@ export function NewsCard({
   politicalAreas,
   series,
   headingLevel: Heading = "h3",
+  isProtected = false,
 }: NewsCardProps) {
   const articleHref = `${ROUTE_BASE.NEWS}/${slug}`;
 
@@ -66,6 +69,12 @@ export function NewsCard({
             <time className="text-xs md:text-sm font-mono tracking-wider text-muted-foreground">
               {formatDate(date)}
             </time>
+            {isProtected && (
+              <span className="inline-flex items-center gap-1 text-xs md:text-sm text-muted-foreground">
+                <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+                Lösenordsskyddad
+              </span>
+            )}
           </div>
 
           <div className="md:col-span-8 space-y-3">

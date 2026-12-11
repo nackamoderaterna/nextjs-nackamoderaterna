@@ -112,6 +112,7 @@ export default async function PoliticalAreaSinglePage({ params }: Props) {
             title={news.title || ""}
             isLast={index === data.latestNews.length - 1}
             excerpt={news.excerpt || ""}
+          isProtected={news.isProtected ?? false}
           />
         ))}
       </div>

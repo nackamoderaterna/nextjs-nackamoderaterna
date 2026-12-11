@@ -12,7 +12,7 @@ export function SidebarList({ children }: SidebarListProps) {
 }
 
 interface SidebarListItemProps {
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   href?: string;
   external?: boolean;

@@ -5,6 +5,7 @@ import {
   Calendar,
   FileText,
   Landmark,
+  Lock,
   MapPin,
   MessageSquareText,
   Newspaper,
@@ -26,6 +27,8 @@ export interface SearchItem {
   category: string;
   url: string;
   searchText?: string;
+  /** Password-protected news article */
+  isProtected?: boolean;
   image?: {
     asset?: { _ref: string };
     _type: "image";
@@ -178,6 +181,12 @@ export function SearchBar({ onResultClick }: { onResultClick?: () => void }) {
                   >
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm">
+                        {result.isProtected && (
+                          <Lock
+                            className="mr-1.5 inline size-3.5 align-[-2px] text-muted-foreground"
+                            aria-label="Lösenordsskyddad"
+                          />
+                        )}
                         {result.name}
                       </div>
                       {result.description && (

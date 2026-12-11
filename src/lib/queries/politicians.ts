@@ -47,5 +47,6 @@ export const politicianBySlugQuery = groq`*[_type == "politician" && slug.curren
     dateOverride,
     excerpt,
     ${effectiveDate},
+    "isProtected": coalesce(isProtected, false),
   }
 }`;

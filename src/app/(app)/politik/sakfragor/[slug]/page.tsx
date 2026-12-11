@@ -228,6 +228,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
                     title={news.title || ""}
                     isLast={index === data.latestNews.length - 1}
                     excerpt={news.excerpt || ""}
+                  isProtected={news.isProtected ?? false}
                   />
                 ))}
               </div>
