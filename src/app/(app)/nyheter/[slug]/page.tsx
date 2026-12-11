@@ -91,7 +91,7 @@ export default async function NewsArticlePage({
     notFound();
   }
 
-  // Suggestions under the password form of a protected article
+  // Suggestions under a protected article, locked or unlocked
   const readMore = news.isProtected
     ? await sanityFetch<RelatedNewsItem[]>(
         readMoreNewsQuery,

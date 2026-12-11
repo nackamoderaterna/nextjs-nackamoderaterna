@@ -48,8 +48,8 @@ const components: PortableTextComponents = {
 
 /**
  * The protected part of an article: a password form until the visitor
- * unlocks it, then the protected text. `readMore` is shown under the form
- * while the article is locked. `afterPublicText` is true when public text is
+ * unlocks it, then the protected text. `readMore` (article suggestions) is
+ * shown under either. `afterPublicText` is true when public text is
  * shown above it.
  */
 export function ProtectedArticle({
@@ -83,12 +83,15 @@ export function ProtectedArticle({
 
   if (status === "unlocked" && content) {
     return (
-      <div
-        ref={bodyRef}
-        tabIndex={-1}
-        className="max-w-3xl outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500"
-      >
-        <PortableText value={content.body as never} components={components} />
+      <div className="max-w-3xl">
+        <div
+          ref={bodyRef}
+          tabIndex={-1}
+          className="outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500"
+        >
+          <PortableText value={content.body as never} components={components} />
+        </div>
+        {readMore}
       </div>
     );
   }
