@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Studio build output (npx sanity build).
+    "dist/**",
   ]),
 ]);
 
