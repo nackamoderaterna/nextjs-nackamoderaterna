@@ -1,4 +1,4 @@
-import { IconMail, IconMapPin, IconPhone, IconUser } from "@tabler/icons-react";
+import { Mail, MapPin, Phone, User } from "lucide-react";
 import { GlobalSettings } from "~/sanity.types";
 import dynamic from "next/dynamic";
 
@@ -52,7 +52,7 @@ export function ContactPageClient({
           <div className="grid gap-4">
                 {settings.contactInfo?.contactPerson && (
                   <ContactInfoItem
-                    icon={<IconUser className="h-5 w-5 shrink-0" />}
+                    icon={<User className="h-5 w-5 shrink-0" />}
                     label="Kontaktperson"
                   >
                     {settings.contactInfo.contactPerson}
@@ -60,7 +60,7 @@ export function ContactPageClient({
                 )}
                 {settings.contactInfo?.email && (
                   <ContactInfoItem
-                    icon={<IconMail className="h-5 w-5 shrink-0" />}
+                    icon={<Mail className="h-5 w-5 shrink-0" />}
                     label="E-post"
                     href={`mailto:${settings.contactInfo.email}`}
                   >
@@ -69,7 +69,7 @@ export function ContactPageClient({
                 )}
                 {settings.contactInfo?.phone && (
                   <ContactInfoItem
-                    icon={<IconPhone className="h-5 w-5 shrink-0" />}
+                    icon={<Phone className="h-5 w-5 shrink-0" />}
                     label="Telefon"
                     href={`tel:${settings.contactInfo.phone.replace(/\D/g, "")}`}
                   >
@@ -84,7 +84,7 @@ export function ContactPageClient({
               const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(addressStr)}`;
               return (
                 <ContactInfoItem
-                  icon={<IconMapPin className="h-5 w-5 shrink-0" />}
+                  icon={<MapPin className="h-5 w-5 shrink-0" />}
                   label="Besöksadress"
                   href={mapsUrl}
                   external
@@ -102,7 +102,7 @@ export function ContactPageClient({
               const postAddr = formatAddress(settings.postAddress);
               return postAddr ? (
                 <ContactInfoItem
-                  icon={<IconMapPin className="h-5 w-5 shrink-0" />}
+                  icon={<MapPin className="h-5 w-5 shrink-0" />}
                   label="Postadress"
                 >
                   {postAddr.map((line, i) => (
@@ -126,7 +126,7 @@ export function ContactPageClient({
           <div className="grid gap-4">
             {settings.pressContactInfo?.email && (
               <ContactInfoItem
-                icon={<IconMail className="h-5 w-5 shrink-0" />}
+                icon={<Mail className="h-5 w-5 shrink-0" />}
                 label="E-post"
                 href={`mailto:${settings.pressContactInfo.email}`}
               >
@@ -135,7 +135,7 @@ export function ContactPageClient({
             )}
             {settings.pressContactInfo?.phone && (
               <ContactInfoItem
-                icon={<IconPhone className="h-5 w-5 shrink-0" />}
+                icon={<Phone className="h-5 w-5 shrink-0" />}
                 label="Telefon"
                 href={`tel:${settings.pressContactInfo.phone.replace(/\D/g, "")}`}
               >
@@ -144,7 +144,7 @@ export function ContactPageClient({
             )}
             {settings.pressContactInfo?.contactPerson && (
               <ContactInfoItem
-                icon={<IconUser className="h-5 w-5 shrink-0" />}
+                icon={<User className="h-5 w-5 shrink-0" />}
                 label="Kontaktperson"
               >
                 {settings.pressContactInfo.contactPerson}
@@ -162,7 +162,7 @@ export function ContactPageClient({
       intro={listing?.intro}
       fallbackTitle="Kontakta oss"
       fallbackIntro="Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt."
-      as="main"
+      as="div"
     >
       <ContentWithSidebar
         mainContent={mainContent}

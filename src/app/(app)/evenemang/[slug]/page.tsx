@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import { PortableText } from "@portabletext/react";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { singleEventQuery, allEventSlugsQuery } from "@/lib/queries/events";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { Event } from "~/sanity.types";
@@ -22,16 +23,16 @@ import Link from "next/link";
 import { CalendarDays, CalendarPlus, Clock, MapPin, UserPlus } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
+import { organizationId, siteUrl } from "@/lib/site";
 
 // Generate static params for all events at build time
 export async function generateStaticParams() {
   const events =
-    await sanityClient.fetch<{ slug: string }[]>(allEventSlugsQuery);
+    await sanityFetch<{ slug: string }[]>(allEventSlugsQuery, {}, ["events"]);
 
   return events.map((event) => ({
     slug: event.slug,
@@ -47,11 +48,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [event, defaults] = await Promise.all([
-    sanityClient.fetch<Event | null>(
-      singleEventQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["events"] } },
-    ),
+    sanityFetch<Event | null>(singleEventQuery, { slug }, ["events"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -71,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
 
   return generateSEOMetadata({
-    title: `${event.title} | Nackamoderaterna`,
+    title: `${event.title}`,
     description: descriptionText
       ? `${event.title} - ${descriptionText}`
       : `Läs mer om evenemanget ${event.title}`,
@@ -86,11 +83,7 @@ export const revalidate = 86400;
 export default async function EventPage({ params }: Props) {
   const { slug } = await params;
   const [event, seoDefaults] = await Promise.all([
-    sanityClient.fetch<Event | null>(
-      singleEventQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["events"] } },
-    ),
+    sanityFetch<Event | null>(singleEventQuery, { slug }, ["events"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -137,16 +130,15 @@ export default async function EventPage({ params }: Props) {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanInvisibleUnicode(address))}`
       : undefined);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const imageUrl = event.image
     ? buildImageUrl(event.image, { width: 1200, height: 630 })
     : seoDefaults.image;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Evenemang", url: ROUTE_BASE.EVENTS },
     { name: event.title ?? slug },
-  ]);
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -163,16 +155,8 @@ export default async function EventPage({ params }: Props) {
       name: address || "Meddelas senare",
       address: address || "Meddelas senare",
     },
-    organizer: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-      url: siteUrl,
-    },
-    performer: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-      url: siteUrl,
-    },
+    organizer: { "@id": organizationId },
+    performer: { "@id": organizationId },
     offers: {
       "@type": "Offer",
       url: event.registrationUrl ?? `${siteUrl}${ROUTE_BASE.EVENTS}/${slug}`,
@@ -184,17 +168,11 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <PageContainer as="main" paddingY="default">
-        <SetBreadcrumbTitle title={event.title ?? "Evenemang"} />
-        <ContentHero
+      <Breadcrumb items={breadcrumbItems} />
+      <JsonLd data={jsonLd} />
+      <PageContainer as="div" paddingY="default">
+        <PageHeader
+          variant="content"
           pageType={`Evenemang${event.isPublic ? " · Publikt" : ""}`}
           title={event.title ?? "Evenemang"}
           image={event.image ?? undefined}

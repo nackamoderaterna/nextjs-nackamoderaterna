@@ -1,4 +1,4 @@
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { footerQuery, FooterData } from "@/lib/queries/navigation";
 import { globalSettingsQuery, GlobalSettingsData } from "@/lib/queries/globalSettings";
 import { SocialLinks, type SocialLinksData } from "./SocialLinks";
@@ -12,12 +12,8 @@ import { PageContainer } from "./PageContainer";
 
 export async function Footer() {
   const [footer, settings] = await Promise.all([
-    sanityClient.fetch<FooterData | null>(footerQuery, {}, {
-      next: { revalidate: 86400, tags: ["layout"] },
-    }),
-    sanityClient.fetch<GlobalSettingsData | null>(globalSettingsQuery, {}, {
-      next: { revalidate: 86400, tags: ["layout"] },
-    }),
+    sanityFetch<FooterData | null>(footerQuery, {}, ["layout"]),
+    sanityFetch<GlobalSettingsData | null>(globalSettingsQuery, {}, ["layout"]),
   ]);
 
   if (!footer) {

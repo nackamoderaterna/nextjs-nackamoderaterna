@@ -1,6 +1,7 @@
 "use client";
 
 import { PortableText } from "next-sanity";
+import type { RichText } from "@/lib/types/shared";
 import Block from "./Block";
 import {
   Accordion,
@@ -13,10 +14,10 @@ import { BlockHeading, getBlockHeading } from "./BlockHeading";
 
 interface AccordionItemData {
   title: string;
-  content: any[];
+  content: RichText;
 }
 
-interface AccordionBlockProps {
+export interface AccordionBlockProps {
   _type: "block.accordion";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   description?: string;

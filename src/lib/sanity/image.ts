@@ -1,6 +1,12 @@
 import { SanityImageSource } from "@sanity/image-url/lib/types/types";
-import { sanityClient } from "./client";
 import imageUrlBuilder from "@sanity/image-url";
+
+// Built from the public project ID and dataset only, so this module is safe
+// to import from client components without pulling in the Sanity client.
+const builder = imageUrlBuilder({
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
+});
 
 export function buildImageUrl(
   image: SanityImageSource,
@@ -8,16 +14,15 @@ export function buildImageUrl(
     width?: number;
     height?: number;
     quality?: number;
-    fit?: "max" | "scale" | "min";
+    /** Defaults to "crop" when both width and height are set, else "max". */
+    fit?: "max" | "scale" | "min" | "crop";
   },
 ) {
   if (!image || !(image as { asset?: unknown }).asset) return "";
-  const builder = imageUrlBuilder(sanityClient);
-
   let url = builder
     .image(image)
     .auto("format")
-    .fit(options?.fit || "max");
+    .fit(options?.fit || (options?.width && options?.height ? "crop" : "max"));
 
   if (options?.width) url = url.width(options.width);
   if (options?.height) url = url.height(options.height);
@@ -36,7 +41,6 @@ export function buildOriginalImageUrl(
   filename?: string,
 ) {
   if (!image) return "";
-  const builder = imageUrlBuilder(sanityClient);
   const url = builder.image(image).url();
   if (!url) return "";
   const dl = filename || url.split("/").pop()?.split("?")[0] || "image";

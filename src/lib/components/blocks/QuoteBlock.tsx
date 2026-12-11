@@ -1,15 +1,16 @@
 import Block from "./Block";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { SanityImage } from "../shared/SanityImage";
 import { cleanInvisibleUnicode } from "@/lib/politicians";
 
-interface QuoteBlockProps {
+export interface QuoteBlockProps {
   _type: "block.quote";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   quote: string;
   author?: string;
   authorTitle?: string;
-  authorImage?: any;
+  authorImage?: SanityImageSource | null;
   alignment?: "left" | "center" | "right";
 }
 
@@ -41,7 +42,7 @@ export function QuoteBlock({ block }: { block: QuoteBlockProps }) {
       <BlockHeading title={title} anchorId={anchorId} />
       <div className={`${alignClass} flex flex-col ${flexAlignClass}`}>
         <blockquote className="text-2xl font-serif md:text-3xl font-light italic mb-8 leading-relaxed">
-          "{block.quote}"
+          &quot;{block.quote}&quot;
         </blockquote>
         {(block.author || block.authorImage) && (
           <div

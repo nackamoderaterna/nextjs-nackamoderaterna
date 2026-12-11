@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { NewsCard } from "@/lib/components/news/NewsCard";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { Section } from "@/lib/components/shared/Section";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
@@ -9,7 +9,7 @@ import {
   politicalIssuePageQuery,
   allPoliticalIssueSlugsQuery,
 } from "@/lib/queries/politik";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import {
   generateMetadata as generateSEOMetadata,
@@ -22,14 +22,12 @@ import {
   News,
   PoliticalArea,
   PoliticalIssue,
-  Politician,
 } from "~/sanity.types";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { Sidebar } from "@/lib/components/shared/Sidebar";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import {
   SidebarList,
   SidebarListItem,
@@ -37,15 +35,12 @@ import {
 import { Heart } from "lucide-react";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
-import { format } from "date-fns";
-import { sv } from "date-fns/locale";
+import { formatLongDate } from "@/lib/utils/dateUtils";
 import { ReactNode } from "react";
 
 // Generate static params for all political issues at build time
 export async function generateStaticParams() {
-  const issues = await sanityClient.fetch<{ slug: string }[]>(
-    allPoliticalIssueSlugsQuery,
-  );
+  const issues = await sanityFetch<{ slug: string }[]>(allPoliticalIssueSlugsQuery, {}, ["politics"]);
 
   return issues.map((issue) => ({
     slug: issue.slug,
@@ -89,7 +84,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [data, defaults] = await Promise.all([
-    sanityClient.fetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, { next: { revalidate: 86400, tags: ["politics", "news", "politicians"] } }),
+    sanityFetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, ["politics", "news", "politicians"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -116,7 +111,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `Läs mer om ${data.question}`;
 
   return generateSEOMetadata({
-    title: `${data.question} | Nackamoderaterna`,
+    title: `${data.question}`,
     description,
     image: imageUrl ?? undefined,
     url: `${ROUTE_BASE.POLITICS_ISSUES}/${slug}`,
@@ -127,13 +122,7 @@ export const revalidate = 86400;
 
 export default async function PoliticalIssueSinglePage({ params }: Props) {
   const { slug } = await params;
-  const data = await sanityClient.fetch<PoliticalIssuePage>(
-    politicalIssuePageQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politics", "news", "politicians"] },
-    },
-  );
+  const data = await sanityFetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, ["politics", "news", "politicians"]);
 
   if (!data) {
     notFound();
@@ -201,7 +190,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
       <Sidebar key="fulfilled" heading="Uppfylld">
         <p className="text-sm text-muted-foreground">
           Uppfyllt den{" "}
-          {format(new Date(data.fulfilledAt), "d MMMM yyyy", { locale: sv })}
+          {formatLongDate(data.fulfilledAt)}
         </p>
       </Sidebar>,
     );
@@ -209,24 +198,20 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
 
   const sidebar = <div className="grid gap-4">{sidebarItems}</div>;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politik", url: ROUTE_BASE.POLITICS },
     { name: "Sakfrågor", url: ROUTE_BASE.POLITICS_ISSUES },
     { name: data.question ?? slug },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background flex flex-col">
-      <main className="flex-1">
+      <div className="flex-1">
         <PageContainer paddingY="default">
-          <SetBreadcrumbTitle title={data.question || ""} />
-          <ContentHero pageType="Sakfråga" title={data.question || ""} />
+          <PageHeader variant="content" pageType="Sakfråga" title={data.question || ""} />
 
           <ContentWithSidebar mainContent={main} sidebarContent={sidebar} />
 
@@ -277,7 +262,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
               </Section>
             )}
         </PageContainer>
-      </main>
+      </div>
     </div>
     </>
   );

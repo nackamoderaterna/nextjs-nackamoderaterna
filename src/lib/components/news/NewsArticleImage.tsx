@@ -24,7 +24,7 @@ export function NewsArticleImage({ news }: NewsArticleImageProps) {
         fill={false}
         width={width}
         height={height}
-        priority
+        preload
         className="w-full h-auto"
         alt={alt}
         sizes="(max-width: 767px) 100vw, (max-width: 1023px) 288px, 384px"

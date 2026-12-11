@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { isListed } from "./fragments";
 import { ROUTE_BASE } from "@/lib/routes";
 import type { SearchItem } from "@/lib/components/search/SearchBar";
 
@@ -25,7 +26,7 @@ export const searchQuery = groq`
     image{ ..., hotspot, crop },
     "searchText": coalesce(title, "") + " " + coalesce(location, "") + " " + coalesce(description, "")
   },
-  "news": *[_type == "news"] {
+  "news": *[_type == "news" && ${isListed}] {
     _id,
     _type,
     title,
@@ -40,7 +41,6 @@ export const searchQuery = groq`
     name,
     slug,
     description,
-    icon{ name },
     "searchText": coalesce(name, "") + " " + coalesce(description, "")
   },
   "geographicalAreas": *[_type == "geographicalArea"] {
@@ -66,11 +66,11 @@ export const searchQuery = groq`
 `;
 
 export interface SearchData {
-  politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
-  events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: any }>;
-  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: any }>;
-  politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; icon?: { name?: string | null } | null }>;
-  geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: any }>;
+  politicians: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
+  events: Array<{ _id: string; title?: string; slug?: { current: string }; description?: string; searchText?: string; image?: SearchItem["image"] }>;
+  news: Array<{ _id: string; title?: string; slug?: { current: string }; excerpt?: string; searchText?: string; mainImage?: SearchItem["image"] }>;
+  politicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string }>;
+  geographicalAreas: Array<{ _id: string; name?: string; slug?: { current: string }; searchText?: string; image?: SearchItem["image"] }>;
   politicalIssues: Array<{ _id: string; question?: string; slug?: { current: string }; description?: string; featured?: boolean; fulfilled?: boolean; searchText?: string }>;
 }
 
@@ -123,7 +123,6 @@ export function buildSearchItems(data: SearchData): SearchItem[] {
       category: "Politiskt område",
       url: `${ROUTE_BASE.POLITICS_CATEGORY}/${item.slug?.current || ""}`,
       searchText: item.searchText,
-      iconName: item.icon?.name,
     });
   });
 

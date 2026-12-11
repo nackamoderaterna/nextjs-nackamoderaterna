@@ -1,4 +1,6 @@
 import { defineField, defineType } from "sanity";
+import { ProtectedContentInput } from "../components/ProtectedContentInput";
+import { newsAttachment, newsBodyTypes, protectedContentId } from "./newsShared";
 
 export const news = defineType({
   name: "news",
@@ -9,6 +11,7 @@ export const news = defineType({
     { name: "media", title: "Media" },
     { name: "relations", title: "Relationer" },
     { name: "metadata", title: "Metadata" },
+    { name: "access", title: "Åtkomst" },
   ],
   fields: [
     defineField({
@@ -63,13 +66,14 @@ export const news = defineType({
         "Huvudinnehållet i nyheten. Kan innehålla text, bilder och annat innehåll.",
       type: "array",
       group: "content",
-      validation: (Rule) => Rule.required().min(1),
-      of: [
-        { type: "block" },
-        { type: "image" },
-        { type: "richTextQuote" },
-        { type: "richTextHighlightedLink" },
-      ],
+      // A protected article may have all its text in the protected content.
+      validation: (Rule) =>
+        Rule.custom((value, context) =>
+          context.document?.isProtected || (value as unknown[] | undefined)?.length
+            ? true
+            : "Lägg till innehåll",
+        ),
+      of: newsBodyTypes,
     }),
     defineField({
       name: "mainImage",
@@ -112,29 +116,7 @@ export const news = defineType({
         "Valfria dokument (PDF, Word, etc.) som bifogas till nyheten.",
       type: "array",
       group: "media",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({
-              name: "title",
-              title: "Visningsnamn",
-              description: "Namnet som visas i sidomenyn.",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: "file",
-              title: "Fil",
-              type: "file",
-              validation: (Rule) => Rule.required(),
-            }),
-          ],
-          preview: {
-            select: { title: "title" },
-          },
-        },
-      ],
+      of: [newsAttachment],
     }),
     defineField({
       name: "instagramUrl",
@@ -208,6 +190,39 @@ export const news = defineType({
       type: "date",
       group: "metadata",
     }),
+    defineField({
+      name: "isProtected",
+      title: "Lösenordsskyddad",
+      description:
+        "Lägg en del av artikeln, eller hela, bakom ett lösenord. Artikeln nås då bara via länk: den visas inte i nyhetslistor, relaterade artiklar, sökningen eller sitemap. Rubrik, ingress, huvudbild och den öppna texten syns för alla med länken.",
+      type: "boolean",
+      initialValue: false,
+      group: "access",
+    }),
+    defineField({
+      // Stores nothing: the input links to the protected content, a separate
+      // hidden document (see protectedNewsContent).
+      name: "protectedContent",
+      title: "Skyddat innehåll",
+      description:
+        "Text, dokument och lösenord som bara visas efter att besökaren har angett lösenordet.",
+      type: "string",
+      group: "access",
+      hidden: ({ document }) => !document?.isProtected,
+      components: { input: ProtectedContentInput },
+      validation: (Rule) =>
+        Rule.custom(async (_value, context) => {
+          if (!context.document?.isProtected) return true;
+          const published = await context
+            .getClient({ apiVersion: "2024-01-01" })
+            .fetch<boolean>(`defined(*[_id == $id && defined(password)][0]._id)`, {
+              id: protectedContentId(context.document._id),
+            });
+          return published
+            ? true
+            : "Det skyddade innehållet är inte publicerat. Tills det är det visar lösenordsformuläret ingenting.";
+        }).warning(),
+    }),
   ],
   orderings: [
     {
@@ -230,8 +245,26 @@ export const news = defineType({
   preview: {
     select: {
       title: "title",
-      date: "publishedAt",
       media: "mainImage",
+      isProtected: "isProtected",
+      dateOverride: "dateOverride",
+      createdAt: "_createdAt",
+    },
+    prepare({ title, media, isProtected, dateOverride, createdAt }) {
+      const date = dateOverride || createdAt;
+      const formatted = date
+        ? new Intl.DateTimeFormat("sv-SE", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "Europe/Stockholm",
+          }).format(new Date(date))
+        : "";
+      return {
+        title,
+        media,
+        subtitle: isProtected ? `Lösenordsskyddad · ${formatted}` : formatted,
+      };
     },
   },
 });

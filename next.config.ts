@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // The home page is the page document with slug "hem".
+      {
+        source: "/hem",
+        destination: "/",
+        permanent: true,
+      },
       {
         source: "/val-2026-mobile",
         destination: "/",
@@ -16,22 +22,10 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "/**",
-      },
-    ],
+    // Sanity's CDN resizes images; see src/lib/sanity/imageLoader.ts
+    loader: "custom",
+    loaderFile: "./src/lib/sanity/imageLoader.ts",
   },
-  transpilePackages: ["@sanity/ui", "@sanity/icons"],
 };
 
 export default nextConfig;

@@ -1,12 +1,10 @@
-"use client";
-
 import { buildImageUrl } from "@/lib/sanity/image";
 import { getObjectPositionFromHotspot } from "@/lib/sanity/imageHotspot";
 import Image from "next/image";
-import React from "react";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 
 type SanityImageProps = {
-  image: any;
+  image: SanityImageSource;
   alt?: string;
   width?: number;
   height?: number;
@@ -15,11 +13,17 @@ type SanityImageProps = {
   sourceHeight?: number;
   sizes?: string;
   className?: string;
-  priority?: boolean;
+  /** Preload the image. Use only on the one LCP image of a page. */
+  preload?: boolean;
   fill?: boolean;
   loading?: "lazy" | "eager";
 };
 
+/**
+ * A Sanity image through next/image. The base URL (crop, hotspot, aspect
+ * ratio, format) is built here; the site-wide loader in
+ * src/lib/sanity/imageLoader.ts sets the width for each srcset entry.
+ */
 export function SanityImage({
   image,
   alt = "",
@@ -29,7 +33,7 @@ export function SanityImage({
   sourceHeight,
   sizes = "(max-width: 768px) 100vw, 1200px",
   className = "",
-  priority = false,
+  preload = false,
   fill = false,
   loading,
 }: SanityImageProps) {
@@ -37,30 +41,27 @@ export function SanityImage({
     return null;
   }
 
-  const imageUrl = buildImageUrl(image, {
-    width: fill ? (sourceWidth ?? 1200) : width,
-    height: fill ? sourceHeight : height,
-    quality: 85,
-  });
+  const imageUrl = fill
+    ? // The container crops a fill image (object-cover), so keep the whole
+      // image and only cap its size.
+      buildImageUrl(image, {
+        width: sourceWidth ?? 1200,
+        height: sourceHeight,
+        fit: "max",
+      })
+    : buildImageUrl(image, { width, height });
 
   if (!imageUrl) {
     return null;
   }
 
-  // Let Next.js request each srcset width directly from Sanity's image
-  // pipeline instead of upscaling the single fixed-resolution `imageUrl`.
-  const sanityLoader: React.ComponentProps<typeof Image>["loader"] = ({
-    width: loaderWidth,
-    quality,
-  }) =>
-    buildImageUrl(image, {
-      width: loaderWidth,
-      quality: quality ?? 85,
-    });
-
   const objectPosition = getObjectPositionFromHotspot(image);
-  const imageAlt = alt || image.alt || "";
-    // Determine object-fit class: use className if it contains object-*, otherwise default to object-cover
+  const imageAlt =
+    alt ||
+    (typeof image === "object" && "alt" in image && typeof image.alt === "string"
+      ? image.alt
+      : "");
+  // Use className if it sets object-fit, otherwise default to object-cover
   const objectFitClass = className.includes("object-")
     ? className
     : `object-cover ${className}`;
@@ -68,11 +69,10 @@ export function SanityImage({
   return fill ? (
     <Image
       src={imageUrl}
-      loader={sanityLoader}
       alt={imageAlt}
       fill
       sizes={sizes}
-      priority={priority}
+      preload={preload}
       loading={loading}
       className={objectFitClass}
       style={{ objectPosition }}
@@ -80,12 +80,11 @@ export function SanityImage({
   ) : (
     <Image
       src={imageUrl}
-      loader={sanityLoader}
       alt={imageAlt}
       height={height || 500}
       width={width || 700}
       sizes={sizes}
-      priority={priority}
+      preload={preload}
       loading={loading}
       className={objectFitClass}
       style={{ objectPosition }}

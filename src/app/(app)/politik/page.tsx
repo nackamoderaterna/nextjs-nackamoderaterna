@@ -1,15 +1,17 @@
 import { GeographicalAreaCard } from "@/lib/components/politics/geographicalAreaCard";
 import { PoliticalAreaCard } from "@/lib/components/politics/politicalAreaCard";
 import { PoliticalIssueItem } from "@/lib/components/politics/PoliticalIssueItem";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 import { PoliticalArea, PoliticalIssue, GeographicalArea } from "~/sanity.types";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
 import { Section } from "@/lib/components/shared/Section";
@@ -18,27 +20,10 @@ import { Button } from "@/lib/components/ui/button";
 import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politics" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Vår politik | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om vår politik och våra ståndpunkter i olika frågor";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politics", {
+    title: "Vår politik",
+    description:
+      "Läs mer om vår politik och våra ståndpunkter i olika frågor",
     url: ROUTE_BASE.POLITICS,
   });
 }
@@ -56,6 +41,7 @@ export type PoliticalIssueWithAreas = Omit<
     _id: string;
     name: string;
     slug: { current: string };
+    icon?: { name?: string | null } | null;
   }>;
   geographicalAreas?: Array<{
     _id: string;
@@ -79,20 +65,8 @@ export type PoliticalIssuesPageData = {
 
 export default async function PoliticsPage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticalIssuesPageData>(
-      politikPageQuery,
-      {},
-      {
-        next: { revalidate: 86400, tags: ["politics"] },
-      }
-    ),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politics" },
-      {
-        next: { revalidate: 86400, tags: ["listing-pages"] },
-      }
-    ),
+    sanityFetch<PoliticalIssuesPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politics" }, ["listing-pages"]),
   ]);
   // Section titles from CMS with fallbacks
   const titles = {
@@ -102,17 +76,21 @@ export default async function PoliticsPage() {
     fulfilled: listing?.sectionTitles?.fulfilledPromises || "Uppfyllda vallöften",
   };
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politik" },
-  ]);
+  ];
+
+  const issueIcons = renderCmsIcons(
+    [
+      ...(data.featuredPoliticalIssues ?? []),
+      ...(data.fulfilledPoliticalIssues ?? []),
+    ].flatMap((issue) => (issue.politicalAreas ?? []).map((a) => a.icon?.name)),
+  );
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+    <CmsIconsProvider icons={issueIcons}>
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background">
       <ListingPageLayout
         title={listing?.title}
@@ -192,6 +170,6 @@ export default async function PoliticsPage() {
         )}
       </ListingPageLayout>
     </div>
-    </>
+    </CmsIconsProvider>
   );
 }

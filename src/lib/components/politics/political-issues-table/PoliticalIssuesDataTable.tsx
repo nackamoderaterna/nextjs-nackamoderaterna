@@ -1,265 +1,89 @@
 "use client";
 
-import * as React from "react";
-import {
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnFiltersState,
-  type SortingState,
-} from "@tanstack/react-table";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/lib/components/ui/table";
-import { Button } from "@/lib/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/lib/components/ui/select";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
+import { MapPin, Tag } from "lucide-react";
+import { DataTable } from "@/lib/components/shared/data-table/DataTable";
+import { MultiSelectFilter, ToggleFilters } from "@/lib/components/shared/data-table/filters";
+import type { FilterOption } from "@/lib/components/shared/data-table/types";
 import { politicalIssuesColumns } from "./columns";
-import {
-  PoliticalIssuesTableFiltersCategory,
-  PoliticalIssuesTableFiltersGeo,
-  PoliticalIssuesTableFiltersFeatured,
-  type CategoryWithIcon,
-} from "./PoliticalIssuesTableFilters";
-import { PoliticalIssuesTableSearch } from "./PoliticalIssuesTableSearch";
 import type { PoliticalIssueWithAreas } from "./types";
 
-interface PoliticalIssuesDataTableProps {
-  data: PoliticalIssueWithAreas[];
-}
-
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
-const DEFAULT_PAGE_SIZE = 10;
-
-const COLUMN_WIDTH_CLASSES: Record<string, string> = {
+const COLUMN_WIDTHS = {
   fraga: "min-w-[260px]",
   politiskaOmraden: "min-w-[260px]",
   actions: "w-0 min-w-0 whitespace-nowrap",
 };
 
-function getColumnClassName(columnId: string): string | undefined {
-  return COLUMN_WIDTH_CLASSES[columnId];
-}
-
-function getUniqueCategories(
-  data: PoliticalIssueWithAreas[],
-): CategoryWithIcon[] {
-  const byName = new Map<string, string | null>();
-  for (const issue of data) {
-    for (const area of issue.politicalAreas ?? []) {
-      if (area.name && !byName.has(area.name)) {
-        byName.set(area.name, area.icon?.name ?? null);
-      }
+function uniqueOptions(
+  areas: Array<{ name: string; icon?: { name?: string } | null }>,
+): FilterOption[] {
+  const byName = new Map<string, FilterOption>();
+  for (const area of areas) {
+    if (area.name && !byName.has(area.name)) {
+      byName.set(area.name, { name: area.name, iconName: area.icon?.name ?? null });
     }
   }
-  return Array.from(byName.entries())
-    .map(([name, iconName]) => ({ name, iconName }))
-    .sort((a, b) => a.name.localeCompare(b.name, "sv"));
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, "sv"));
 }
 
-function getUniqueGeoAreas(data: PoliticalIssueWithAreas[]): string[] {
-  const names = new Set<string>();
-  for (const issue of data) {
-    for (const area of issue.geographicalAreas ?? []) {
-      if (area.name) names.add(area.name);
-    }
-  }
-  return Array.from(names).sort((a, b) => a.localeCompare(b, "sv"));
-}
-
-export function PoliticalIssuesDataTable({
-  data,
-}: PoliticalIssuesDataTableProps) {
-  const [globalFilter, setGlobalFilter] = React.useState("");
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const categories = React.useMemo(() => getUniqueCategories(data), [data]);
-  const geoAreas = React.useMemo(() => getUniqueGeoAreas(data), [data]);
-
-  const table = useReactTable({
-    data,
-    columns: politicalIssuesColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    onColumnFiltersChange: setColumnFilters,
-    onSortingChange: setSorting,
-    state: {
-      globalFilter,
-      columnFilters,
-      sorting,
-    },
-    initialState: {
-      pagination: { pageSize: DEFAULT_PAGE_SIZE },
-      columnVisibility: {
-        kernfraga: false,
-        geografiskaOmraden: false,
-      },
-    },
-    globalFilterFn: (row, _columnId, filterValue: string) => {
-      if (!filterValue || String(filterValue).trim() === "") return true;
-      const issue = row.original;
-      const question = (issue.question ?? "").toLowerCase();
-      const politicalAreas = (issue.politicalAreas ?? [])
-        .map((a: { name: string }) => (a.name ?? "").toLowerCase())
-        .join(" ");
-      const geographicalAreas = (issue.geographicalAreas ?? [])
-        .map((a: { name: string }) => (a.name ?? "").toLowerCase())
-        .join(" ");
-      const q = String(filterValue).trim().toLowerCase();
-      return (
-        question.includes(q) ||
-        politicalAreas.includes(q) ||
-        geographicalAreas.includes(q)
-      );
-    },
-  });
-
-  const rows = table.getRowModel().rows;
-  const pageCount = table.getPageCount();
+export function PoliticalIssuesDataTable({ data }: { data: PoliticalIssueWithAreas[] }) {
+  const categories = useMemo(() => uniqueOptions(data.flatMap((i) => i.politicalAreas ?? [])), [data]);
+  const geoAreas = useMemo(() => uniqueOptions(data.flatMap((i) => i.geographicalAreas ?? [])), [data]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap w-full items-end gap-2 gap-y-4">
-        <PoliticalIssuesTableSearch
-          value={globalFilter ?? ""}
-          onChange={setGlobalFilter}
-        />
-        <div className="flex gap-2 w-full max-w-lg">
-          <PoliticalIssuesTableFiltersCategory
-            table={table}
-            categories={categories}
-          />
-          <PoliticalIssuesTableFiltersGeo table={table} areas={geoAreas} />
-        </div>
-        <PoliticalIssuesTableFiltersFeatured table={table} />
-      </div>
-
-      <div className="overflow-hidden rounded-md">
-        <Table className="mx-auto w-full">
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={getColumnClassName(header.column.id)}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={politicalIssuesColumns.length}
-                  className="h-24 text-center text-muted-foreground"
-                >
-                  Inga sakfrågor matchar sökningen eller filtren.
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={getColumnClassName(cell.column.id)}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {rows.length > 0 && (
-        <div className="flex flex-col gap-4 px-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            {table.getFilteredRowModel().rows.length} sakfrågor
-            {globalFilter ? " (efter sökning/filter)" : ""}
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Visa</span>
-              <Select
-                value={String(table.getState().pagination.pageSize)}
-                onValueChange={(value) => table.setPageSize(Number(value))}
-              >
-                <SelectTrigger className="h-8 w-[70px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAGE_SIZE_OPTIONS.map((size) => (
-                    <SelectItem key={size} value={String(size)}>
-                      {size}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-              >
-                <ChevronLeft className="size-4" />
-                Föregående
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                Sida {table.getState().pagination.pageIndex + 1} av{" "}
-                {pageCount || 1}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-              >
-                Nästa
-                <ChevronRight className="size-4" />
-              </Button>
-            </div>
+    <DataTable
+      data={data}
+      columns={politicalIssuesColumns}
+      hiddenColumns={["kernfraga", "geografiskaOmraden"]}
+      columnWidths={COLUMN_WIDTHS}
+      searchFields={(issue) => [
+        issue.question,
+        (issue.politicalAreas ?? []).map((a) => a.name ?? "").join(" "),
+        (issue.geographicalAreas ?? []).map((a) => a.name ?? "").join(" "),
+      ]}
+      searchPlaceholder="Sök sakfråga..."
+      countLabel="sakfrågor"
+      emptyMessage="Inga sakfrågor matchar sökningen eller filtren."
+      toolbar={(table, search) => (
+        <div className="flex flex-wrap w-full items-end gap-2 gap-y-4">
+          {search}
+          <div className="flex gap-2 w-full max-w-lg">
+            <MultiSelectFilter
+              table={table}
+              columnId="politiskaOmraden"
+              label="Kategori"
+              icon={Tag}
+              placeholder="Välj kategori..."
+              emptyText="Inga kategorier hittades."
+              options={categories}
+              withIcons
+              className="w-full"
+              chipsClassName="w-full max-w-sm"
+              contentClassName="min-w-72 sm:min-w-80"
+            />
+            <MultiSelectFilter
+              table={table}
+              columnId="geografiskaOmraden"
+              label="Område"
+              icon={MapPin}
+              placeholder="Välj område..."
+              emptyText="Inga områden hittades."
+              options={geoAreas}
+              className="w-full"
+              chipsClassName="w-full max-w-md"
+              contentClassName="min-w-56 sm:min-w-64"
+            />
           </div>
+          <ToggleFilters
+            table={table}
+            columns={[{ id: "kernfraga", label: "Kärnfråga" }]}
+            buttonLabel="Kärnfråga"
+            ariaLabel="Kärnfrågorfilter"
+            clearLabel="Rensa kärnfrågorfilter"
+            contentClassName="min-w-40"
+          />
         </div>
       )}
-    </div>
+    />
   );
 }

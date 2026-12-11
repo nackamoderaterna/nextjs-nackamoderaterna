@@ -1,5 +1,3 @@
-"use client";
-
 import Block from "./Block";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { ExpandableNewsList } from "../news/ExpandableNewsList";

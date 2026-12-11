@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import {
   Item,
   ItemContent,
@@ -17,7 +18,6 @@ import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
 import { Section } from "@/lib/components/shared/Section";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { mapPoliticianRoles } from "@/lib/utils/mapPoliticianRoles";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { formatPhoneNumber } from "@/lib/utils/phoneUtils";
@@ -34,15 +34,14 @@ import {
 import { Metadata } from "next";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { Button } from "@/lib/components/ui/button";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
+import { organizationId, siteUrl } from "@/lib/site";
 
 // Generate static params for all politicians at build time
 export async function generateStaticParams() {
-  const politicians = await sanityClient.fetch<{ slug: string }[]>(
-    allPoliticianSlugsQuery,
-  );
+  const politicians = await sanityFetch<{ slug: string }[]>(allPoliticianSlugsQuery, {}, ["politicians"]);
 
   return politicians.map((politician) => ({
     slug: politician.slug,
@@ -56,11 +55,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const [politicianRaw, defaults] = await Promise.all([
-    sanityClient.fetch<PoliticianWithNamnd>(
-      politicianBySlugQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["politicians", "news"] } },
-    ),
+    sanityFetch<PoliticianWithNamnd>(politicianBySlugQuery, { slug }, ["politicians", "news"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -82,7 +77,7 @@ export async function generateMetadata({
     : undefined;
 
   return generateSEOMetadata({
-    title: `${politician.name} | Nackamoderaterna`,
+    title: `${politician.name}`,
     description: bioText
       ? `${politician.name} - ${bioText}`
       : `Läs mer om ${politician.name}`,
@@ -99,13 +94,7 @@ export default async function PoliticianPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const politicianRaw = await sanityClient.fetch<PoliticianWithNamnd>(
-    politicianBySlugQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politicians", "news"] },
-    },
-  );
+  const politicianRaw = await sanityFetch<PoliticianWithNamnd>(politicianBySlugQuery, { slug }, ["politicians", "news"]);
 
   if (!politicianRaw) {
     notFound();
@@ -142,16 +131,15 @@ export default async function PoliticianPage({
     </div>
   ) : undefined;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
   const imageUrl = politician.image
     ? buildImageUrl(politician.image, { width: 1200, height: 630 })
     : undefined;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politiker", url: ROUTE_BASE.POLITICIANS },
     { name: politician.name ?? slug },
-  ]);
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -159,25 +147,16 @@ export default async function PoliticianPage({
     name: politician.name,
     image: imageUrl,
     url: `${siteUrl}${ROUTE_BASE.POLITICIANS}/${slug}`,
-    worksFor: {
-      "@type": "Organization",
-      name: "Nackamoderaterna",
-    },
+    memberOf: { "@id": organizationId },
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <PageContainer as="main" paddingY="compact">
-        <SetBreadcrumbTitle title={politician.name ?? ""} />
-        <ContentHero
+      <Breadcrumb items={breadcrumbItems} />
+      <JsonLd data={jsonLd} />
+      <PageContainer as="div" paddingY="compact">
+        <PageHeader
+          variant="content"
           pageType="Politiker"
           image={politician.image}
           title={politician.name ?? ""}
@@ -217,7 +196,7 @@ export default async function PoliticianPage({
               <InPageNav entries={tocEntries} showLabel={false} />
             ) : null}
           </div>
-        </ContentHero>
+        </PageHeader>
         <div className="mt-8 ">
           <ContentWithSidebar
             mainContent={mainContent}

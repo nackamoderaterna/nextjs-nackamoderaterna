@@ -2,7 +2,6 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Button } from "@/lib/components/ui/button";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { Input } from "@/lib/components/ui/input";
@@ -15,15 +14,10 @@ import {
 } from "@/lib/components/ui/field";
 import { useState } from "react";
 import { ROUTE_BASE } from "@/lib/routes";
-
-const formSchema = z.object({
-  name: z.string().min(2, { message: "Namnet måste vara minst 2 tecken" }),
-  email: z.email({ message: "Ange en giltig e-postadress" }),
-  phone: z.string().optional(),
-  message: z
-    .string()
-    .min(10, { message: "Meddelandet måste vara minst 10 tecken" }),
-});
+import {
+  contactFormSchema,
+  type ContactFormValues,
+} from "@/lib/validation/contact";
 
 export interface ContactFormProps {
   heading?: string;
@@ -38,17 +32,18 @@ export function ContactForm({ heading, description, className = "" }: ContactFor
     message: string;
   }>({ type: null, message: "" });
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<ContactFormValues>({
+    resolver: zodResolver(contactFormSchema),
     defaultValues: {
       name: "",
       email: "",
       phone: "",
       message: "",
+      website: "",
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: ContactFormValues) {
     setIsSubmitting(true);
     setSubmitStatus({ type: null, message: "" });
 
@@ -115,7 +110,7 @@ export function ContactForm({ heading, description, className = "" }: ContactFor
         </div>
       )}
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="relative space-y-6">
         <FieldGroup>
           <FieldLegend className="sr-only">Kontaktformulär</FieldLegend>
 
@@ -169,6 +164,18 @@ export function ContactForm({ heading, description, className = "" }: ContactFor
             <FieldError errors={[form.formState.errors.message]} />
           </Field>
         </FieldGroup>
+
+        {/* Honeypot for bots: hidden from people and assistive technology. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor="website">Webbplats</label>
+          <input
+            id="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            {...form.register("website")}
+          />
+        </div>
 
         <Button
           type="submit"

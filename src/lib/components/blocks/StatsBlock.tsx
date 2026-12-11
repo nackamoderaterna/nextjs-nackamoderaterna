@@ -7,7 +7,7 @@ interface Stat {
   description?: string;
 }
 
-interface StatsBlockProps {
+export interface StatsBlockProps {
   _type: "block.stats";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   description?: string;

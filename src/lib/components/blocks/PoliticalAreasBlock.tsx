@@ -5,7 +5,7 @@ import { getLucideIcon } from "@/lib/utils/iconUtils";
 import { ROUTE_BASE } from "@/lib/routes";
 import { ResponsiveGrid } from "../shared/ResponsiveGrid";
 
-interface PoliticalAreasBlockProps {
+export interface PoliticalAreasBlockProps {
   _type: "block.politicalAreas";
   heading?: { title?: string | null; subtitle?: string | null };
   items?: Array<{

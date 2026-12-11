@@ -1,11 +1,11 @@
 import { GeographicalAreaCard } from "@/lib/components/politics/geographicalAreaCard";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { sanityFetch } from "@/lib/sanity/fetch";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
 import { Section } from "@/lib/components/shared/Section";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
@@ -13,27 +13,10 @@ import { GeographicalArea } from "~/sanity.types";
 import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politikOmrade" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Geografiska områden | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra geografiska områden och vad vi gör för din del av Nacka.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politikOmrade", {
+    title: "Geografiska områden",
+    description:
+      "Läs mer om våra geografiska områden och vad vi gör för din del av Nacka.",
     url: ROUTE_BASE.AREAS,
   });
 }
@@ -46,25 +29,18 @@ type PoliticsPageData = {
 
 export default async function OmradePage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticsPageData>(politikPageQuery, {}, {
-      next: { revalidate: 86400, tags: ["politics"] },
-    }),
-    sanityClient.fetch<ListingPage>(listingPageByKeyQuery, { key: "politikOmrade" }, {
-      next: { revalidate: 86400, tags: ["listing-pages"] },
-    }),
+    sanityFetch<PoliticsPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikOmrade" }, ["listing-pages"]),
   ]);
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Områden" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background">
       <ListingPageLayout
         title={listing?.title}

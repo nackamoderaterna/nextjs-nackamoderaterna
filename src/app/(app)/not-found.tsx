@@ -1,18 +1,19 @@
 import Link from "next/link";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { groq } from "next-sanity";
 import { Mail, Phone, ArrowLeft } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Separator } from "@/lib/components/ui/separator";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { globalSettingsQuery, type GlobalSettingsData } from "@/lib/queries/globalSettings";
 import { SanityImage } from "@/lib/components/shared/SanityImage";
 import { formatPhoneNumber } from "@/lib/utils/phoneUtils";
 import { ROUTE_BASE } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Sidan hittades inte – Nackamoderaterna",
+  title: "Sidan hittades inte",
 };
 
 const kommunalradQuery = groq`
@@ -31,8 +32,7 @@ type KommunalradPolitician = {
   _id: string;
   name?: string | null;
   slug?: { current?: string } | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
+  image?: SanityImageSource | null;
   email?: string | null;
   phone?: string | null;
   role?: string | null;
@@ -42,8 +42,7 @@ type ContactEntry = {
   id: string;
   name?: string | null;
   slug?: string | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
+  image?: SanityImageSource | null;
   email?: string | null;
   phone?: string | null;
 };
@@ -123,8 +122,8 @@ function ContactGrid({ rows }: { rows: ContactEntry[] }) {
 
 export default async function NotFound() {
   const [settings, kommunalrad] = await Promise.all([
-    sanityClient.fetch<GlobalSettingsData>(globalSettingsQuery, {}, { next: { revalidate: 3600 } }),
-    sanityClient.fetch<KommunalradPolitician[]>(kommunalradQuery, {}, { next: { revalidate: 3600 } }),
+    sanityFetch<GlobalSettingsData>(globalSettingsQuery, {}, ["layout"], 3600),
+    sanityFetch<KommunalradPolitician[]>(kommunalradQuery, {}, ["politicians"], 3600),
   ]);
 
   const press = settings?.pressContactInfo;

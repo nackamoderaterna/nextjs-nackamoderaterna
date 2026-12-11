@@ -24,6 +24,18 @@ export function formatDate(timestamp: string | Date) {
   return `${day} ${month} ${year}`;
 }
 
+const longDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Stockholm",
+});
+
+/** Formats a date as e.g. "5 mars 2025". */
+export function formatLongDate(timestamp: string | Date) {
+  return longDateFormat.format(new Date(timestamp));
+}
+
 export function getMonth(timestamp: string | Date) {
   const month = new Date(timestamp).getMonth();
   const months = [
@@ -41,24 +53,6 @@ export function getMonth(timestamp: string | Date) {
     "December",
   ];
   return months[month];
-}
-
-export function formatDateRange(startDate: string | Date, endDate?: string | Date): string {
-  const start = new Date(startDate);
-  const startFormatted = start.toLocaleDateString("sv-SE", {
-    dateStyle: "long",
-  });
-
-  if (!endDate) {
-    return startFormatted;
-  }
-
-  const end = new Date(endDate);
-  const endFormatted = end.toLocaleDateString("sv-SE", {
-    dateStyle: "long",
-  });
-
-  return `${startFormatted} – ${endFormatted}`;
 }
 
 /**

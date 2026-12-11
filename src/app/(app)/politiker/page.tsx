@@ -6,11 +6,11 @@ import {
   sectionTitles as defaultSectionTitles,
 } from "@/lib/politicians";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { sanityFetch } from "@/lib/sanity/fetch";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { PoliticianSection } from "@/lib/components/politician/PoliticianSection";
 import { PoliticiansViewSwitcher } from "@/lib/components/politician/politicians-table/PoliticiansViewSwitcher";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
@@ -19,29 +19,14 @@ import type { ListingPage } from "@/lib/types/pages";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
 import { Suspense } from "react";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politicians" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Våra politiker | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra politiker och deras engagemang i Nacka";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politicians", {
+    title: "Våra politiker",
+    description:
+      "Läs mer om våra politiker och deras engagemang i Nacka",
     url: "/politiker",
   });
 }
@@ -59,20 +44,8 @@ function sortByName(politicians: PoliticianWithNamnd[]): PoliticianWithNamnd[] {
 
 export default async function PoliticiansPage() {
   const [politiciansRaw, listing] = await Promise.all([
-    sanityClient.fetch<PoliticianWithNamnd[]>(
-      politiciansDirectoryQuery,
-      {},
-      {
-        next: { revalidate: 86400, tags: ["politicians"] },
-      }
-    ),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politicians" },
-      {
-        next: { revalidate: 86400, tags: ["listing-pages"] },
-      }
-    ),
+    sanityFetch<PoliticianWithNamnd[]>(politiciansDirectoryQuery, {}, ["politicians"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politicians" }, ["listing-pages"]),
   ]);
   
   // Clean all invisible Unicode characters from politician data
@@ -92,17 +65,14 @@ export default async function PoliticiansPage() {
     other: listing?.sectionTitles?.otherPoliticians || defaultSectionTitles.other,
   };
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politiker" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div>
       <ListingPageLayout
         title={listing?.title}
@@ -122,6 +92,13 @@ export default async function PoliticiansPage() {
             </div>
           </div>
         }>
+        <CmsIconsProvider
+          icons={renderCmsIcons(
+            politicians.flatMap((p) =>
+              (p.politicalAreas ?? []).map((a) => a.politicalArea?.icon?.name)
+            )
+          )}
+        >
         <PoliticiansViewSwitcher politicians={politicians}>
         {/* 1. Kommunalråd */}
         {(grouped.kommunalrad.president.length > 0 ||
@@ -202,6 +179,7 @@ export default async function PoliticiansPage() {
           <EmptyState message="Inga politiker tillgängliga för tillfället." />
         )}
         </PoliticiansViewSwitcher>
+        </CmsIconsProvider>
         </Suspense>
       </ListingPageLayout>
     </div>

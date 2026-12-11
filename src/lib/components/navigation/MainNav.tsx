@@ -5,7 +5,7 @@ import {
   getMenuItemHref,
   MenuItemWithReference,
 } from "@/lib/queries/navigation";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import { ChevronDownIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -161,16 +161,16 @@ function DesktopNavItem({ item, pathname, isActive }: DesktopNavItemProps) {
                   <Link href={getMenuItemHref(child)}>Alla kategorier</Link>
                 </DropdownMenuItem>
                 {child.children.map((grandchild) => {
-                  const Icon = getLucideIcon(grandchild.icon?.name);
                   return (
                     <DropdownMenuItem key={grandchild.title} asChild>
                       <Link
                         href={getMenuItemHref(grandchild)}
                         className="flex items-center gap-2"
                       >
-                        {Icon && (
-                          <Icon className="size-4 shrink-0 text-muted-foreground" />
-                        )}
+                        <CmsIcon
+                          name={grandchild.icon?.name}
+                          className="size-4 text-muted-foreground"
+                        />
                         {grandchild.title}
                       </Link>
                     </DropdownMenuItem>

@@ -1,45 +1,23 @@
-import { NewsCard, type SeriesRef } from "@/lib/components/news/NewsCard";
+import { NewsCard } from "@/lib/components/news/NewsCard";
 import { Pagination } from "@/lib/components/news/Pagination";
 import { NewsFilters } from "@/lib/components/news/NewsFilters";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import {
   newsListPaginatedQuery,
   allPoliticalAreasQuery,
 } from "@/lib/queries/nyheter";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { News } from "~/sanity.types";
+import type {
+  AllPoliticalAreasQueryResult,
+  NewsListPaginatedQueryResult,
+} from "~/sanity.types";
 import type { NewsVariant } from "@/lib/types/news";
 import type { ListingPage } from "@/lib/types/pages";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { EmptyState } from "@/lib/components/shared/EmptyState";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
-
-type NewsListItem = Pick<
-  News,
-  | "_id"
-  | "title"
-  | "slug"
-  | "excerpt"
-  | "mainImage"
-  | "_createdAt"
-  | "dateOverride"
-  | "_updatedAt"
-  | "_rev"
-> & {
-  effectiveDate: string;
-  variant?: NewsVariant;
-  politicalAreas?: Array<{
-    _id: string;
-    name: string;
-    slug?: { current: string } | null;
-  }>;
-  series?: SeriesRef | null;
-};
-
-type NewsListPaginatedResult = {
-  items: NewsListItem[];
-  total: number;
-};
+import { CmsIconsProvider } from "@/lib/icons/CmsIcon";
+import { renderCmsIcons } from "@/lib/icons/renderCmsIcons";
 
 const ITEMS_PER_PAGE = 10;
 const VALID_VARIANTS = ["default", "debate", "pressrelease"] as const;
@@ -63,22 +41,14 @@ export async function NewsListing({
   const end = start + ITEMS_PER_PAGE;
 
   const [result, politicalAreas, listing] = await Promise.all([
-    sanityClient.fetch<NewsListPaginatedResult>(
-      newsListPaginatedQuery,
-      {
+    sanityFetch<NewsListPaginatedQueryResult>(newsListPaginatedQuery, {
         start,
         end,
         areaSlug: areaSlug || null,
         variant: variantFilter,
-      },
-      { next: { revalidate: 86400, tags: ["news"] } }
-    ),
-    sanityClient.fetch<any[]>(allPoliticalAreasQuery, {}, { next: { revalidate: 86400, tags: ["news", "politics"] } }),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "news" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+      }, ["news"]),
+    sanityFetch<AllPoliticalAreasQueryResult>(allPoliticalAreasQuery, {}, ["news", "politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "news" }, ["listing-pages"]),
   ]);
 
   const { items: newsList, total } = result;
@@ -105,7 +75,11 @@ export async function NewsListing({
       intro={listing?.intro}
       fallbackTitle="Nyheter"
     >
-      <NewsFilters politicalAreas={politicalAreas || []} />
+      <CmsIconsProvider
+        icons={renderCmsIcons((politicalAreas || []).map((a) => a.icon?.name))}
+      >
+        <NewsFilters politicalAreas={politicalAreas || []} />
+      </CmsIconsProvider>
       {newsList.length === 0 ? (
         <EmptyState message="Inga nyheter tillgängliga för tillfället." />
       ) : (

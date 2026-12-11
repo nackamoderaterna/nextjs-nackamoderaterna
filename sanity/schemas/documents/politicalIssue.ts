@@ -135,10 +135,10 @@ export const politicalIssue = defineType({
       question: "question",
       featured: "featured",
     },
-    prepare(selection: any) {
+    prepare(selection: { question?: string; featured?: boolean }) {
       const { question, featured } = selection;
       const truncated =
-        question?.length > 80 ? question.substring(0, 80) + "..." : question;
+        question && question.length > 80 ? question.substring(0, 80) + "..." : question;
 
       return {
         title: `${featured ? "⭐ " : ""}${truncated || "Ingen fråga"}`,

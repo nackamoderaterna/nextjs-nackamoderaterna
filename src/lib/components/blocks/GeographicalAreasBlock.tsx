@@ -1,16 +1,17 @@
 import Block from "./Block";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { GeographicalAreaCard } from "../politics/geographicalAreaCard";
 import { ResponsiveGrid } from "../shared/ResponsiveGrid";
 
-interface GeographicalAreasBlockProps {
+export interface GeographicalAreasBlockProps {
   _type: "block.geographicalAreas";
   heading?: { title?: string | null; subtitle?: string | null };
   items?: Array<{
     _id: string;
     name?: string | null;
     slug?: { current?: string | null } | null;
-    image?: unknown;
+    image?: SanityImageSource | null;
   }>;
 }
 

@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { byEffectiveDateDesc, politicalAreaRef, newsCardFields, isListed } from "./fragments";
 
 export const politikPageQuery = groq`
 {
@@ -13,12 +14,7 @@ export const politikPageQuery = groq`
     featured,
     fulfilled,
 
-    "politicalAreas": politicalAreas[].area->{
-      _id,
-      name,
-      slug,
-      icon{ name }
-    },
+    "politicalAreas": politicalAreas[].area->{ ${politicalAreaRef} },
 
     "geographicalAreas": geographicalAreas[]->{
       _id,
@@ -38,12 +34,7 @@ export const politikPageQuery = groq`
     featured,
     fulfilled,
 
-    "politicalAreas": politicalAreas[].area->{
-      _id,
-      name,
-      slug,
-      icon{ name }
-    },
+    "politicalAreas": politicalAreas[].area->{ ${politicalAreaRef} },
 
     "geographicalAreas": geographicalAreas[]->{
       _id,
@@ -82,12 +73,7 @@ export const allPoliticalIssuesQuery = groq`*[_type == "politicalIssue"] | order
   featured,
   fulfilled,
 
-  "politicalAreas": politicalAreas[].area->{
-    _id,
-    name,
-    slug,
-    icon{ name }
-  },
+  "politicalAreas": politicalAreas[].area->{ ${politicalAreaRef} },
 
   "geographicalAreas": geographicalAreas[]->{
     _id,
@@ -125,12 +111,7 @@ export const politicalIssuePageQuery = groq`
     fulfilled,
     fulfilledAt,
 
-    "politicalAreas": politicalAreas[].area->{
-      _id,
-      name,
-      slug,
-      icon{ name }
-    },
+    "politicalAreas": politicalAreas[].area->{ ${politicalAreaRef} },
 
     "geographicalAreas": geographicalAreas[]->{
       _id,
@@ -150,18 +131,9 @@ export const politicalIssuePageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
-    ] | order(
-      coalesce(dateOverride, _createdAt) desc
-    )[0...4] {
-      _id,
-      title,
-      slug,
-      excerpt,
-      mainImage{ ..., hotspot, crop },
-      dateOverride,
-      _createdAt
-    }
+      references(^._id) &&
+      ${isListed}
+    ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} }
   }
 `;
 
@@ -177,18 +149,9 @@ export const politicalAreaPageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
-    ] | order(
-      coalesce(dateOverride, _createdAt) desc
-    )[0...4] {
-      _id,
-      title,
-      slug,
-      excerpt,
-      mainImage{ ..., hotspot, crop },
-      dateOverride,
-      _createdAt
-    },
+      references(^._id) &&
+      ${isListed}
+    ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} },
 
     "politicalIssues": *[
       _type == "politicalIssue" &&
@@ -228,18 +191,9 @@ export const geographicalAreaPageQuery = groq`
 
     "latestNews": *[
       _type == "news" &&
-      references(^._id)
-    ] | order(
-      coalesce(dateOverride, _createdAt) desc
-    )[0...4] {
-      _id,
-      title,
-      slug,
-      excerpt,
-      mainImage{ ..., hotspot, crop },
-      dateOverride,
-      _createdAt
-    },
+      references(^._id) &&
+      ${isListed}
+    ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} },
 
     "politicalIssues": *[
       _type == "politicalIssue" &&

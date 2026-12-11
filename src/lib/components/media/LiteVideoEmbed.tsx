@@ -54,7 +54,8 @@ export default function LiteVideoEmbed({
               fill
               sizes="(max-width: 768px) 100vw, 768px"
               className="object-cover"
-              priority={false}
+              // YouTube already serves a sized JPEG
+              unoptimized
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-gray-200 to-gray-100" />

@@ -1,6 +1,6 @@
 import { groq } from "next-sanity";
+import type { RichText } from "@/lib/types/shared";
 import { MenuItem } from "~/sanity.types";
-import menuItem from "~/sanity/schemas/objects/menuItem";
 import { ROUTE_BASE } from "@/lib/routes";
 
 export const navigationQuery = groq`*[_id == "navigationHeader"][0] {
@@ -99,6 +99,8 @@ export function getMenuItemHref(item: MenuItemWithReference): string {
   if (item.linkType === "internal" && item.internalLink) {
     const { _type, slug } = item.internalLink;
     if (!slug || slug === "$1") return "#";
+    // The "hem" page is the home page.
+    if (_type === "page" && slug === "hem") return "/";
 
     // Map content types to their routes
     const routeMap: Record<string, string> = {
@@ -125,28 +127,7 @@ export interface FooterColumn {
 export interface FooterData {
   _id: string;
   columns?: FooterColumn[];
-  footerText?: any[];
+  footerText?: RichText;
   legalText?: string;
 }
 
-// Query for geographical areas for navigation dropdown
-export const navigationGeographicalAreasQuery = groq`*[_type == "geographicalArea"] | order(name asc) {
-  _id,
-  name,
-  "slug": slug.current
-}`;
-
-// Query for political areas (categories) for navigation dropdown
-export const navigationPoliticalAreasQuery = groq`*[_type == "politicalArea"] | order(name asc) {
-  _id,
-  name,
-  "slug": slug.current,
-  icon{ name }
-}`;
-
-export interface NavigationAreaItem {
-  _id: string;
-  name: string;
-  slug: string;
-  icon?: { name?: string | null } | null;
-}

@@ -10,31 +10,21 @@ import {
 import { Button } from "@/lib/components/ui/button";
 import { EventCard } from "@/lib/components/events/eventCard";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
-import { sanityClient } from "@/lib/sanity/client";
-import { buildPaginatedEventsQuery } from "@/lib/queries/events";
+import { getEventsPage } from "@/app/(app)/evenemang/actions";
 import { formatTimeRange, formatAddress } from "@/lib/utils/dateUtils";
 import { ChevronDown, Loader2 } from "lucide-react";
-import type { Event } from "~/sanity.types";
-
-const PAGE_SIZE = 10;
-
-interface EventTypeDoc {
-  _id: string;
-  name: string;
-  slug: { current: string };
-  color?: string;
-}
+import type { EventListItem } from "@/lib/queries/events";
 
 interface EventTabsProps {
-  initialUpcoming: Event[];
+  initialUpcoming: EventListItem[];
   upcomingTotal: number;
-  initialPast: Event[];
+  initialPast: EventListItem[];
   pastTotal: number;
   typeSlug?: string;
   publicOnly?: boolean;
 }
 
-function EventGrid({ events, muted }: { events: Event[]; muted?: boolean }) {
+function EventGrid({ events, muted }: { events: EventListItem[]; muted?: boolean }) {
   if (events.length === 0) {
     return (
       <p className="text-muted-foreground text-sm py-8">
@@ -69,11 +59,6 @@ function EventGrid({ events, muted }: { events: Event[]; muted?: boolean }) {
           ? formatTimeRange(event.startDate, event.endDate ?? undefined)
           : "";
         const location = formatAddress(event.location ?? undefined);
-        const eventType = event.eventType as unknown as EventTypeDoc | null;
-        const description = (event as Event & { plainDescription?: string })
-          .plainDescription;
-        const registrationUrl = (event as Event & { registrationUrl?: string })
-          .registrationUrl;
 
         return (
           <EventCard
@@ -86,10 +71,10 @@ function EventGrid({ events, muted }: { events: Event[]; muted?: boolean }) {
             href={event.slug?.current || ""}
             isPublic={event.isPublic ?? false}
             muted={muted}
-            eventTypeName={eventType?.name}
-            eventTypeColor={eventType?.color}
-            description={description}
-            registrationUrl={registrationUrl}
+            eventTypeName={event.eventType?.name ?? undefined}
+            eventTypeColor={event.eventType?.color ?? undefined}
+            description={event.plainDescription ?? undefined}
+            registrationUrl={event.registrationUrl ?? undefined}
           />
         );
       })}
@@ -121,19 +106,12 @@ export function EventTabs({
 
     setLoading(true);
     try {
-      const start = currentList.length;
-      const end = start + PAGE_SIZE;
-      const query = buildPaginatedEventsQuery(direction, {
-        typeFilter: !!typeSlug,
+      const data = await getEventsPage({
+        direction,
+        start: currentList.length,
+        typeSlug,
         publicOnly,
       });
-      const params: Record<string, unknown> = { start, end };
-      if (typeSlug) params.eventTypeSlug = typeSlug;
-
-      const data = await sanityClient.fetch<{ items: Event[]; total: number }>(
-        query,
-        params,
-      );
       setList((prev) => [...prev, ...(data.items || [])]);
       setTotal(data.total);
     } catch {

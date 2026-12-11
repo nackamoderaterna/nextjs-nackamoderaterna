@@ -17,7 +17,7 @@ import {
   ComboboxList,
   ComboboxItem,
 } from "@/lib/components/ui/combobox";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { CmsIcon } from "@/lib/icons/CmsIcon";
 import {
   buildNewsFilterUrl,
   parseNewsFilterParams,
@@ -26,11 +26,9 @@ import { X } from "lucide-react";
 
 interface PoliticalArea {
   _id: string;
-  name?: string;
-  title?: string;
-  slug?: {
-    current: string;
-  };
+  name?: string | null;
+  title?: string | null;
+  slug?: { current?: string } | null;
   icon?: { name?: string | null } | null;
 }
 
@@ -54,7 +52,9 @@ export function NewsFilters({ politicalAreas }: NewsFiltersProps) {
   const hasActiveFilters = !!selectedArea || selectedType !== "all";
 
   const categories = politicalAreas.filter((area) => area.slug?.current);
-  const categorySlugs = categories.map((area) => area.slug!.current);
+  const categorySlugs = categories.flatMap((area) =>
+    area.slug?.current ? [area.slug.current] : [],
+  );
   const getCategoryName = (slug: string) =>
     categories.find((a) => a.slug?.current === slug)?.name ||
     categories.find((a) => a.slug?.current === slug)?.title ||
@@ -104,13 +104,13 @@ export function NewsFilters({ politicalAreas }: NewsFiltersProps) {
           <ComboboxEmpty>Inga kategorier hittades.</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => {
-              const Icon = getLucideIcon(getCategoryIconName(item));
               return (
                 <ComboboxItem key={item} value={item}>
                   <span className="flex items-center gap-2">
-                    {Icon ? (
-                      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    ) : null}
+                    <CmsIcon
+                      name={getCategoryIconName(item)}
+                      className="size-4 text-muted-foreground"
+                    />
                     {getCategoryName(item)}
                   </span>
                 </ComboboxItem>

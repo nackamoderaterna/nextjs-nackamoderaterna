@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { NewsCard } from "@/lib/components/news/NewsCard";
-import { ContentHero } from "@/lib/components/shared/ContentHero";
+import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { PolicyList } from "@/lib/components/politics/policyList";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
@@ -9,7 +9,7 @@ import {
   geographicalAreaPageQuery,
   allGeographicalAreaSlugsQuery,
 } from "@/lib/queries/politik";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generateMetadata as generateSEOMetadata } from "@/lib/utils/seo";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
@@ -22,20 +22,17 @@ import {
   PoliticalIssue,
 } from "~/sanity.types";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
-import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
+import { cleanInvisibleUnicode } from "@/lib/politicians";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
 import { Sidebar } from "@/lib/components/shared/Sidebar";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 
 // Generate static params for all geographical areas at build time
 export async function generateStaticParams() {
-  const areas = await sanityClient.fetch<{ slug: string }[]>(
-    allGeographicalAreaSlugsQuery,
-  );
+  const areas = await sanityFetch<{ slug: string }[]>(allGeographicalAreaSlugsQuery, {}, ["politics"]);
 
   return areas.map((area) => ({
     slug: area.slug,
@@ -45,7 +42,9 @@ export async function generateStaticParams() {
 export type GeographicalAreaPage = Omit<GeographicalArea, never> & {
   latestNews: News[];
   politicalIssues: PoliticalIssue[];
-  politicians: Politician[];
+  politicians: Array<
+    Pick<Politician, "_id" | "name" | "slug" | "image" | "email" | "phone">
+  >;
 };
 
 interface Props {
@@ -56,11 +55,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await sanityClient.fetch<GeographicalAreaPage>(
-    geographicalAreaPageQuery,
-    { slug },
-    { next: { revalidate: 86400, tags: ["politics"] } }
-  );
+  const data = await sanityFetch<GeographicalAreaPage>(geographicalAreaPageQuery, { slug }, ["politics"]);
 
   if (!data) {
     return generateSEOMetadata({
@@ -78,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
 
   return generateSEOMetadata({
-    title: `${data.name} | Nackamoderaterna`,
+    title: `${data.name}`,
     description: descriptionText
       ? `${data.name} - ${descriptionText}`
       : `Läs mer om ${data.name}`,
@@ -91,38 +86,19 @@ export const revalidate = 86400;
 
 export default async function GeographicalAreaSinglePage({ params }: Props) {
   const { slug } = await params;
-  const data = await sanityClient.fetch<GeographicalAreaPage>(
-    geographicalAreaPageQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politics", "news", "politicians"] },
-    },
-  );
+  const data = await sanityFetch<GeographicalAreaPage>(geographicalAreaPageQuery, { slug }, ["politics", "news", "politicians"]);
 
   if (!data) {
     notFound();
   }
 
-  // Clean politician data (query returns Politician; cleanPoliticianData expects PoliticianWithNamnd)
-  const cleanedPoliticians = (
-    data.politicians as unknown as PoliticianWithNamnd[]
-  ).map(cleanPoliticianData);
-
-  // Sort politicians: 1) Kommunalråd, 2) Nämnd leaders, 3) Party board, 4) The rest
-  // Within each group, sort alphabetically by name
-  const sortedPoliticians = [...cleanedPoliticians].sort((a, b) => {
-    const getPriority = (p: typeof a) => {
-      if (p.kommunalrad?.active) return 1;
-      if (p.namndPositions?.some((n) => n.isLeader === true)) return 2;
-      if (p.partyBoard?.active) return 3;
-      return 4;
-    };
-
-    const priorityA = getPriority(a);
-    const priorityB = getPriority(b);
-    if (priorityA !== priorityB) return priorityA - priorityB;
-    return (a.name || "").localeCompare(b.name || "", "sv");
-  });
+  // The query fetches no roles, so local politicians are listed by name.
+  const sortedPoliticians = (data.politicians ?? [])
+    .map((politician) => ({
+      ...politician,
+      name: cleanInvisibleUnicode(politician.name),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "sv"));
 
   const main = data.description ? (
     <div>
@@ -140,27 +116,24 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
       </Sidebar>
     ) : null;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Områden", url: ROUTE_BASE.AREAS },
     { name: data.name ?? slug },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background flex flex-col">
-      <main className="flex-1">
+      <div className="flex-1">
         <PageContainer paddingY="default">
-          <SetBreadcrumbTitle title={data.name || ""} />
-          <ContentHero
+          <PageHeader
+            variant="content"
             pageType="Område"
             title={data.name || ""}
             image={data.image}
-            variant="wide"
+            imageSize="wide"
             imagePosition="right"
           />
 
@@ -203,7 +176,7 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
             </Section>
           )}
         </PageContainer>
-      </main>
+      </div>
     </div>
     </>
   );

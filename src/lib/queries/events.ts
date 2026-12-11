@@ -1,101 +1,26 @@
 import { groq } from "next-sanity";
+import type { Event } from "~/sanity.types";
+
+/** One event as eventProjection returns it (typegen can't type the built query). */
+export type EventListItem = Pick<
+  Event,
+  "_id" | "title" | "slug" | "startDate" | "endDate" | "image" | "location" | "isPublic"
+> & {
+  eventType?: {
+    _id: string;
+    name?: string | null;
+    slug?: { current?: string } | null;
+    color?: string | null;
+  } | null;
+  registrationUrl?: string | null;
+  plainDescription?: string | null;
+};
+
+export type EventsPage = { items: EventListItem[]; total: number };
 
 export const eventTypesQuery = groq`
   *[_type == "eventType"] | order(name asc) { _id, name, slug, color }
 `;
-
-export const upcomingEventsQuery = groq`
-  *[_type == "event" && startDate >= now()]
-  | order(startDate asc) {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color }
-  }
-`;
-
-export const allEventsQuery = groq`
-  *[_type == "event"]
-  | order(startDate asc) {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color },
-    isPublic
-  }
-`;
-
-export const upcomingEventsPaginatedQuery = groq`{
-  "items": *[_type == "event" && startDate >= now()]
-  | order(startDate asc)[$start...$end] {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color },
-    isPublic
-  },
-  "total": count(*[_type == "event" && startDate >= now()])
-}`;
-
-export const pastEventsPaginatedQuery = groq`{
-  "items": *[_type == "event" && startDate < now()]
-  | order(startDate desc)[$start...$end] {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color },
-    isPublic
-  },
-  "total": count(*[_type == "event" && startDate < now()])
-}`;
-
-export const upcomingEventsPaginatedFilteredQuery = groq`{
-  "items": *[_type == "event" && startDate >= now() && eventType->slug.current == $eventTypeSlug]
-  | order(startDate asc)[$start...$end] {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color },
-    isPublic
-  },
-  "total": count(*[_type == "event" && startDate >= now() && eventType->slug.current == $eventTypeSlug])
-}`;
-
-export const pastEventsPaginatedFilteredQuery = groq`{
-  "items": *[_type == "event" && startDate < now() && eventType->slug.current == $eventTypeSlug]
-  | order(startDate desc)[$start...$end] {
-    _id,
-    title,
-    slug,
-    startDate,
-    endDate,
-    image{ ..., hotspot, crop },
-    location,
-    eventType->{ _id, name, slug, color },
-    isPublic
-  },
-  "total": count(*[_type == "event" && startDate < now() && eventType->slug.current == $eventTypeSlug])
-}`;
 
 const eventProjection = `{
   _id,
@@ -134,44 +59,6 @@ export function buildPaginatedEventsQuery(
   | order(${order})[$start...$end] ${eventProjection},
   "total": count(*[${filter}])
 }`;
-}
-
-/**
- * Build a query to fetch upcoming events from today with a $limit, no month constraint.
- * Returns { items, total }.
- */
-export function buildUpcomingEventsQuery(options?: {
-  typeFilter?: boolean;
-  publicOnly?: boolean;
-}): string {
-  const typeCondition = options?.typeFilter
-    ? " && eventType->slug.current == $eventTypeSlug"
-    : "";
-  const publicCondition = options?.publicOnly ? " && isPublic == true" : "";
-
-  const filter = `_type == "event" && startDate >= now()${typeCondition}${publicCondition}`;
-
-  return `{
-  "items": *[${filter}] | order(startDate asc) [0...$limit] ${eventProjection},
-  "total": count(*[${filter}])
-}`;
-}
-
-/**
- * Build a query to fetch all events within a month range, with optional filters.
- */
-export function buildMonthEventsQuery(options?: {
-  typeFilter?: boolean;
-  publicOnly?: boolean;
-}): string {
-  const typeCondition = options?.typeFilter
-    ? " && eventType->slug.current == $eventTypeSlug"
-    : "";
-  const publicCondition = options?.publicOnly ? " && isPublic == true" : "";
-
-  const filter = `_type == "event" && startDate >= $monthStart && startDate <= $monthEnd${typeCondition}${publicCondition}`;
-
-  return `*[${filter}] | order(startDate asc) ${eventProjection}`;
 }
 
 // Query to get all event slugs for static generation

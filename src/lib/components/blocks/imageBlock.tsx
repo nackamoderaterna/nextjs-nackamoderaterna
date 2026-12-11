@@ -13,7 +13,7 @@ export function ImageBlock({ block }: ImageBlockProps) {
   return (
     <Block>
         <BlockHeading title={title} anchorId={anchorId} />
-        <SanityImage image={block.image} />
+        {block.image && <SanityImage image={block.image} />}
     </Block>
   );
 }

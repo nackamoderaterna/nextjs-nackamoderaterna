@@ -6,38 +6,24 @@ import {
   buildPaginatedEventsQuery,
 } from "@/lib/queries/events";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { sanityFetch } from "@/lib/sanity/fetch";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
-import { Event } from "~/sanity.types";
+import type { EventsPage as EventsPageData } from "@/lib/queries/events";
 import type { ListingPage } from "@/lib/types/pages";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 
 const EVENTS_CACHE_SECONDS = 86400;
 const PAGE_SIZE = 10;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "events" },
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title || listing?.title || "Evenemang | Nackamoderaterna";
-  const description =
-    listing?.seo?.description || "Kommande evenemang och aktiviteter";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("events", {
+    title: "Evenemang",
+    description:
+      "Kommande evenemang och aktiviteter",
     url: ROUTE_BASE.EVENTS,
-  });
+  }, { revalidate: EVENTS_CACHE_SECONDS });
 }
 
 export const revalidate = 86400;
@@ -71,45 +57,26 @@ export default async function EventsPage({
   if (typeSlug) queryParams.eventTypeSlug = typeSlug;
 
   const [listing, eventTypes, upcomingData, pastData] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "events" },
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["listing-pages"] } }
-    ),
-    sanityClient.fetch<EventTypeDoc[]>(
-      eventTypesQuery,
-      {},
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
-    sanityClient.fetch<{ items: Event[]; total: number }>(
-      upcomingQuery,
-      queryParams,
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
-    sanityClient.fetch<{ items: Event[]; total: number }>(
-      pastQuery,
-      queryParams,
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "events" }, ["listing-pages"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventTypeDoc[]>(eventTypesQuery, {}, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventsPageData>(upcomingQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventsPageData>(pastQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
   ]);
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Evenemang" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <ListingPageLayout
         title={listing?.title}
         intro={listing?.intro}
         fallbackTitle="Evenemang"
         paddingY="top"
-        as="main"
+        as="div"
       >
         <EventFilters eventTypes={eventTypes} />
         <EventTabs

@@ -5,13 +5,15 @@ import { useEffect, useRef, useState } from "react";
 interface AnimateOnScrollProps {
   children: React.ReactNode;
   className?: string;
-  delay?: number;
 }
 
+/**
+ * Fades children in when they scroll into view. With reduced motion turned
+ * on, children are shown as is.
+ */
 export function AnimateOnScroll({
   children,
   className = "",
-  delay = 0,
 }: AnimateOnScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -37,17 +39,14 @@ export function AnimateOnScroll({
     return () => observer.disconnect();
   }, []);
 
-  const delayClass = delay > 0 ? `delay-${delay}` : "";
-
   return (
     <div
       ref={ref}
       className={`${className} ${
         isVisible
-          ? `animate-in fade-in slide-in-from-bottom-6 duration-700 ${delayClass}`
-          : "opacity-0"
+          ? "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700"
+          : "motion-safe:opacity-0"
       }`}
-      style={delay > 0 && !delayClass.startsWith("delay-") ? { animationDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>

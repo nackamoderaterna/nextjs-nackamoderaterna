@@ -1,245 +1,93 @@
 "use client";
 
-import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { Button } from "@/lib/components/ui/button";
+import { HelpCircle, MapPin, Tag } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/lib/components/ui/dropdown-menu";
-import { Badge } from "@/lib/components/ui/badge";
+  BadgeList,
+  compareSv,
+  hasAllSelected,
+  IconHeader,
+  RowActions,
+  SortableHeader,
+  yesNoFilter,
+} from "@/lib/components/shared/data-table/columns";
 import { ROUTE_BASE } from "@/lib/routes";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
-import {
-  HelpCircle,
-  Tag,
-  MapPin,
-  MoreHorizontal,
-  ExternalLink,
-  Link2,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
 import type { PoliticalIssueWithAreas } from "./types";
 
-function SortableHeader({
-  column,
-  children,
-  className,
-}: {
-  column: {
-    getCanSort: () => boolean;
-    getIsSorted: () => false | "asc" | "desc";
-    getToggleSortingHandler: () => ((event: unknown) => void) | undefined;
-  };
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const canSort = column.getCanSort();
-  const sorted = column.getIsSorted();
-  const handler = column.getToggleSortingHandler();
-  if (!canSort || !handler) {
-    return <span className={className}>{children}</span>;
-  }
-  return (
-    <button
-      type="button"
-      onClick={handler}
-      className={`inline-flex items-center gap-1.5 text-left hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-sm ${className ?? ""}`}
-    >
-      {children}
-      {sorted === "asc" ? (
-        <ChevronUp className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
-      ) : sorted === "desc" ? (
-        <ChevronDown className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
-      ) : (
-        <ChevronDown className="size-3.5 text-muted-foreground shrink-0 opacity-50" aria-hidden />
-      )}
-    </button>
-  );
-}
+type Row = PoliticalIssueWithAreas;
 
-export const politicalIssuesColumns: ColumnDef<PoliticalIssueWithAreas>[] = [
+const issueHref = (issue: Row) =>
+  `${ROUTE_BASE.POLITICS_ISSUES}/${issue.slug?.current ?? ""}`.replace(/\/+/g, "/");
+
+const politicalAreaNames = (issue: Row) =>
+  (issue.politicalAreas ?? []).map((a) => a.name).filter(Boolean);
+const geographicalAreaNames = (issue: Row) =>
+  (issue.geographicalAreas ?? []).map((a) => a.name).filter(Boolean);
+
+export const politicalIssuesColumns: ColumnDef<Row>[] = [
   {
     id: "fraga",
     accessorFn: (row) => row.question ?? "",
     header: ({ column }) => (
-      <SortableHeader column={column}>
-        <HelpCircle className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
+      <SortableHeader column={column} icon={HelpCircle}>
         Fråga
       </SortableHeader>
     ),
-    enableSorting: true,
-    sortingFn: (rowA, rowB) => {
-      const a = (rowA.getValue("fraga") as string) ?? "";
-      const b = (rowB.getValue("fraga") as string) ?? "";
-      return a.localeCompare(b, "sv");
-    },
-    cell: ({ row }) => {
-      const issue = row.original;
-      const slug = issue.slug?.current ?? "";
-      const href = `${ROUTE_BASE.POLITICS_ISSUES}/${slug}`.replace(/\/+/g, "/");
-      const question = issue.question?.trim() ?? "Fråga saknas";
-      return (
-        <Link
-          href={href}
-          className="font-medium text-foreground hover:text-primary hover:underline line-clamp-2"
-        >
-          {question}
-        </Link>
-      );
-    },
+    sortingFn: compareSv,
+    cell: ({ row }) => (
+      <Link
+        href={issueHref(row.original)}
+        className="font-medium text-foreground hover:text-primary hover:underline line-clamp-2"
+      >
+        {row.original.question?.trim() ?? "Fråga saknas"}
+      </Link>
+    ),
   },
   {
+    // Used only for filtering (hidden in the table).
     id: "kernfraga",
     accessorFn: (row) => !!row.featured,
     header: "Kärnfråga",
     enableColumnFilter: true,
-    filterFn: (row, _columnId, filterValue: string) => {
-      if (!filterValue || filterValue === "all") return true;
-      const featured = !!row.original.featured;
-      if (filterValue === "ja") return featured;
-      if (filterValue === "nej") return !featured;
-      return true;
-    },
+    filterFn: yesNoFilter((issue) => !!issue.featured),
   },
   {
     id: "politiskaOmraden",
-    accessorFn: (row) =>
-      (row.politicalAreas ?? [])
-        .map((a: { name: string }) => a.name)
-        .filter(Boolean)
-        .join(", "),
-    header: () => (
-      <span className="inline-flex items-center gap-1.5">
-        <Tag className="size-3.5 text-muted-foreground" aria-hidden />
-        Politiska områden
-      </span>
-    ),
+    accessorFn: (row) => politicalAreaNames(row).join(", "),
+    header: () => <IconHeader icon={Tag}>Politiska områden</IconHeader>,
     enableColumnFilter: true,
-    filterFn: (row, _columnId, filterValue: unknown) => {
-      const selected = Array.isArray(filterValue) ? (filterValue as string[]) : [];
-      if (selected.length === 0) return true;
-      const rowNames = (row.original.politicalAreas ?? [])
-        .map((a: { name: string }) => a.name)
-        .filter(Boolean) as string[];
-      return selected.every((name) => rowNames.includes(name));
-    },
-    cell: ({ row }) => {
-      const areas = row.original.politicalAreas ?? [];
-      if (areas.length === 0) return <span className="text-muted-foreground">–</span>;
-      return (
-        <div className="flex flex-wrap gap-1">
-          {areas.map((area: { _id: string; name: string; icon?: { name?: string } | null }) => {
-            const Icon = getLucideIcon(area.icon?.name ?? undefined);
-            return (
-              <Badge
-                key={area._id}
-                variant="secondary"
-                className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal py-0 px-1.5"
-              >
-                {Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null}
-                {area.name}
-              </Badge>
-            );
-          })}
-        </div>
-      );
-    },
+    filterFn: hasAllSelected(politicalAreaNames),
+    cell: ({ row }) => (
+      <BadgeList
+        items={(row.original.politicalAreas ?? []).map((a) => ({
+          key: a._id,
+          name: a.name,
+          iconName: a.icon?.name,
+          withIcon: true,
+        }))}
+      />
+    ),
   },
   {
     id: "geografiskaOmraden",
-    accessorFn: (row) =>
-      (row.geographicalAreas ?? [])
-        .map((a: { name: string }) => a.name)
-        .filter(Boolean)
-        .join(", "),
-    header: () => (
-      <span className="inline-flex items-center gap-1.5">
-        <MapPin className="size-3.5 text-muted-foreground" aria-hidden />
-        Områden
-      </span>
-    ),
+    accessorFn: (row) => geographicalAreaNames(row).join(", "),
+    header: () => <IconHeader icon={MapPin}>Områden</IconHeader>,
     enableColumnFilter: true,
-    filterFn: (row, _columnId, filterValue: unknown) => {
-      const selected = Array.isArray(filterValue) ? (filterValue as string[]) : [];
-      if (selected.length === 0) return true;
-      const rowNames = (row.original.geographicalAreas ?? [])
-        .map((a: { name: string }) => a.name)
-        .filter(Boolean) as string[];
-      return selected.every((name) => rowNames.includes(name));
-    },
-    cell: ({ row }) => {
-      const areas = row.original.geographicalAreas ?? [];
-      if (areas.length === 0) return <span className="text-muted-foreground">–</span>;
-      return (
-        <div className="flex flex-wrap gap-1 max-w-[240px]">
-          {areas.map((area: { _id: string; name: string }) => (
-            <Badge
-              key={area._id}
-              variant="secondary"
-              className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal py-0 px-1.5"
-            >
-              {area.name}
-            </Badge>
-          ))}
-        </div>
-      );
-    },
+    filterFn: hasAllSelected(geographicalAreaNames),
+    cell: ({ row }) => (
+      <BadgeList
+        className="max-w-[240px]"
+        items={(row.original.geographicalAreas ?? []).map((a) => ({ key: a._id, name: a.name }))}
+      />
+    ),
   },
   {
     id: "actions",
     header: () => <span>Åtg.</span>,
-    cell: ({ row }) => {
-      const issue = row.original;
-      const slug = issue.slug?.current ?? "";
-      const href = `${ROUTE_BASE.POLITICS_ISSUES}/${slug}`.replace(/\/+/g, "/");
-
-      const copyLink = () => {
-        const url =
-          typeof window !== "undefined"
-            ? `${window.location.origin}${href}`
-            : href;
-        void navigator.clipboard?.writeText(url);
-      };
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8">
-              <MoreHorizontal className="size-4" />
-              <span className="sr-only">Åtgärder</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href={href} className="flex items-center gap-2">
-                <HelpCircle className="size-4" />
-                Öppna sakfråga
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2"
-              >
-                <ExternalLink className="size-4" />
-                Öppna i ny flik
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={copyLink} className="flex items-center gap-2">
-              <Link2 className="size-4" />
-              Kopiera länk
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
+    cell: ({ row }) => (
+      <RowActions href={issueHref(row.original)} openLabel="Öppna sakfråga" openIcon={HelpCircle} />
+    ),
     enableSorting: false,
     enableHiding: false,
   },

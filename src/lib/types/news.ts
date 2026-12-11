@@ -2,10 +2,9 @@ import {
   GeographicalArea,
   News,
   PoliticalArea,
-  PoliticalIssue,
   Politician,
 } from "~/sanity.types";
-import { Dereferenced, WithDereferencedFields, WithEffectiveDate } from "./shared";
+import { WithDereferencedFields, WithEffectiveDate } from "./shared";
 
 export type NewsDocumentWithUrl = {
   title?: string;
@@ -34,6 +33,9 @@ type NewsRefs = {
 
 type NewsBase = Omit<
   News,
+  | "body"
+  | "isProtected"
+  | "protectedContent"
   | "referencedPolitician"
   | "politicalAreas"
   | "geographicalAreas"
@@ -48,7 +50,13 @@ type NewsBase = Omit<
  */
 export type NewsExpanded = WithDereferencedFields<NewsBase, NewsRefs> & {
   effectiveDate: string;
-  documents?: NewsDocumentWithUrl[];
+  isProtected: boolean;
+  /** The public text. A protected article's other text comes after unlocking. */
+  body: News["body"] | null;
+  /** Public attachments. */
+  documents: NewsDocumentWithUrl[] | null;
+  /** Number of attachments in the protected part (0 if not protected). */
+  protectedDocumentCount: number;
   instagramUrl?: string | null;
   facebookUrl?: string | null;
   variant?: NewsVariant;
@@ -62,5 +70,3 @@ export type NewsExpanded = WithDereferencedFields<NewsBase, NewsRefs> & {
   }>;
 };
 
-/** @deprecated Use NewsExpanded. */
-export type NewsWithReferences = NewsExpanded;

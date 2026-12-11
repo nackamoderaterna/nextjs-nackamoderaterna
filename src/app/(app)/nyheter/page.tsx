@@ -1,32 +1,23 @@
 import { NewsListing } from "@/app/(app)/nyheter/NewsListing";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
-import type { ListingPage } from "@/lib/types/pages";
-import { sanityClient } from "@/lib/sanity/client";
-import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "news" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
+export async function generateMetadata({
+  searchParams,
+}: NewsPageProps): Promise<Metadata> {
+  const { page } = await searchParams;
+  const pageNumber = Number(page);
+  // Each paginated page is its own canonical; filters are left out.
+  const url =
+    Number.isInteger(pageNumber) && pageNumber > 1
+      ? `/nyheter?page=${pageNumber}`
+      : "/nyheter";
 
-  const title =
-    listing?.seo?.title || listing?.title || "Nyheter | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Läs de senaste nyheterna från Nackamoderaterna";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
-    url: "/nyheter",
+  return listingMetadata("news", {
+    title: "Nyheter",
+    description: "Läs de senaste nyheterna från Nackamoderaterna",
+    url,
   });
 }
 
@@ -42,17 +33,14 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const type = params.type || null;
   const currentPage = Math.max(1, parseInt(params.page ?? "1", 10));
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Nyheter" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <NewsListing areaSlug={area} typeParam={type} currentPage={currentPage} />
     </>
   );

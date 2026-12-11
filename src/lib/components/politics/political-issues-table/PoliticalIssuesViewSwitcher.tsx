@@ -1,14 +1,12 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
-import { useCallback } from "react";
 import dynamic from "next/dynamic";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/lib/components/ui/tabs";
 import { LayoutGrid, Table } from "lucide-react";
 import { Skeleton } from "@/lib/components/ui/skeleton";
-import { PoliticalIssueItem } from "../PoliticalIssueItem";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
+import { ViewSwitcher } from "@/lib/components/shared/data-table/ViewSwitcher";
 import { ROUTE_BASE } from "@/lib/routes";
+import { PoliticalIssueItem } from "../PoliticalIssueItem";
 import type { PoliticalIssueWithAreas } from "./types";
 
 const PoliticalIssuesDataTable = dynamic(
@@ -25,65 +23,36 @@ const PoliticalIssuesDataTable = dynamic(
       </div>
     ),
     ssr: false,
-  }
+  },
 );
 
-interface PoliticalIssuesViewSwitcherProps {
-  data: PoliticalIssueWithAreas[];
-}
-
-export function PoliticalIssuesViewSwitcher({
-  data,
-}: PoliticalIssuesViewSwitcherProps) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const view = searchParams.get("view") === "cards" ? "cards" : "table";
-
-  const handleViewChange = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (value === "cards") {
-        params.set("view", "cards");
-      } else {
-        params.delete("view");
-      }
-      const qs = params.toString();
-      router.push(qs ? `${ROUTE_BASE.POLITICS_ISSUES}?${qs}` : ROUTE_BASE.POLITICS_ISSUES);
-    },
-    [searchParams, router],
+/** The issues as a table (default) or as cards. */
+export function PoliticalIssuesViewSwitcher({ data }: { data: PoliticalIssueWithAreas[] }) {
+  const cards = (
+    <ResponsiveGrid cols={3}>
+      {data.map((issue) => (
+        <PoliticalIssueItem
+          key={issue._id}
+          title={issue.question || ""}
+          description={issue.description}
+          politicalAreas={issue.politicalAreas}
+          geographicalAreas={issue.geographicalAreas ?? []}
+          issueSlug={issue.slug?.current}
+          fulfilled={!!issue.fulfilled}
+          featured={!!issue.featured}
+        />
+      ))}
+    </ResponsiveGrid>
   );
 
   return (
-    <Tabs value={view} onValueChange={handleViewChange} className="w-full">
-      <TabsList className="mb-6">
-        <TabsTrigger value="table" className="gap-2">
-          <Table className="size-4" />
-          Tabell
-        </TabsTrigger>
-        <TabsTrigger value="cards" className="gap-2">
-          <LayoutGrid className="size-4" />
-          Kortvy
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="table" className="mt-0">
-        <PoliticalIssuesDataTable data={data} />
-      </TabsContent>
-      <TabsContent value="cards" className="mt-0">
-        <ResponsiveGrid cols={3}>
-          {data.map((issue) => (
-            <PoliticalIssueItem
-              key={issue._id}
-              title={issue.question || ""}
-              description={issue.description}
-              politicalAreas={issue.politicalAreas}
-              geographicalAreas={issue.geographicalAreas ?? []}
-              issueSlug={issue.slug?.current}
-              fulfilled={!!issue.fulfilled}
-              featured={!!issue.featured}
-            />
-          ))}
-        </ResponsiveGrid>
-      </TabsContent>
-    </Tabs>
+    <ViewSwitcher
+      path={ROUTE_BASE.POLITICS_ISSUES}
+      defaultView="table"
+      views={[
+        { value: "table", label: "Tabell", icon: Table, content: <PoliticalIssuesDataTable data={data} /> },
+        { value: "cards", label: "Kortvy", icon: LayoutGrid, content: cards },
+      ]}
+    />
   );
 }

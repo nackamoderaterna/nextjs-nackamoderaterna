@@ -1,14 +1,14 @@
-import { IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import Block from "./Block";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import { GlobalSettings } from "~/sanity.types";
 import { ContactForm } from "../shared/ContactForm";
 import { getBlockHeading } from "./BlockHeading";
 import { cn } from "@/lib/utils";
 
-interface ContactBlockProps {
+export interface ContactBlockProps {
   _type: "block.contact";
   heading?:
     | { title?: string | null; subtitle?: string | null; anchorId?: { current?: string | null } | null }
@@ -21,11 +21,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
   const anchorId = getBlockHeading(block).anchorId ?? undefined;
   let contactInfo: GlobalSettings | null = null;
   if (block.showContactInfo) {
-    contactInfo = await sanityClient.fetch<GlobalSettings>(
-      globalSettingsQuery,
-      {},
-      { next: { revalidate: 86400 } }
-    );
+    contactInfo = await sanityFetch<GlobalSettings>(globalSettingsQuery, {}, ["layout"]);
   }
 
   const formatAddress = (address: {
@@ -84,7 +80,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
               <div className="space-y-4">
                 {contactInfo.contactInfo?.email && (
                   <div className="flex items-start gap-3">
-                    <IconMail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <Mail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium mb-1">E-post</p>
                       <Link
@@ -98,7 +94,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                 )}
                 {contactInfo.contactInfo?.phone && (
                   <div className="flex items-start gap-3">
-                    <IconPhone className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <Phone className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium mb-1">Telefon</p>
                       <Link
@@ -115,7 +111,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                   return (
                     postAddr && (
                       <div className="flex items-start gap-3">
-                        <IconMapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                         <div>
                           <p className="text-sm font-medium mb-1">Postadress</p>
                           <p className="text-sm text-muted-foreground">
@@ -136,7 +132,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
                   return (
                     visitingAddr && (
                       <div className="flex items-start gap-3">
-                        <IconMapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                         <div>
                           <p className="text-sm font-medium mb-1">Besöksadress</p>
                           <p className="text-sm text-muted-foreground">

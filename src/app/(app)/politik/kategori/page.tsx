@@ -1,12 +1,12 @@
 import { PoliticalAreaCard } from "@/lib/components/politics/politicalAreaCard";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
+import { listingMetadata } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
 import { Section } from "@/lib/components/shared/Section";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
@@ -14,27 +14,10 @@ import { PoliticalArea } from "~/sanity.types";
 import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politikKategori" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Politiska kategorier | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Läs mer om våra politiska områden och kategorier som ekonomi, vård, klimat och miljö.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("politikKategori", {
+    title: "Politiska kategorier",
+    description:
+      "Läs mer om våra politiska områden och kategorier som ekonomi, vård, klimat och miljö.",
     url: ROUTE_BASE.POLITICS_CATEGORY,
   });
 }
@@ -53,26 +36,19 @@ type PoliticsPageData = {
 
 export default async function PolitikKategoriPage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticsPageData>(politikPageQuery, {}, {
-      next: { revalidate: 86400, tags: ["politics"] },
-    }),
-    sanityClient.fetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, {
-      next: { revalidate: 86400, tags: ["listing-pages"] },
-    }),
+    sanityFetch<PoliticsPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, ["listing-pages"]),
   ]);
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politik", url: ROUTE_BASE.POLITICS },
     { name: "Kategorier" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background">
       <ListingPageLayout
         title={listing?.title}

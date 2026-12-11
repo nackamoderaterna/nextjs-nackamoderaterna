@@ -2,12 +2,12 @@ import Block from "./Block";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
 import { SanityImage } from "../shared/SanityImage";
 
-interface ImageGalleryBlockProps {
+export interface ImageGalleryBlockProps {
   _type: "block.imageGallery";
   heading?: { title?: string | null; subtitle?: string | null } | string;
   images?: Array<{
     _key?: string;
-    asset?: any;
+    asset?: { _ref?: string; _id?: string; url?: string } | null;
     dimensions?: { width?: number; height?: number; aspectRatio?: number };
     alt?: string;
     caption?: string;

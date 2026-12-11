@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { allPageSlugsQuery } from "@/lib/queries/pages";
 import { allNewsSlugsQuery } from "@/lib/queries/nyheter";
 import { allPoliticianSlugsQuery } from "@/lib/queries/politicians";
@@ -9,16 +9,13 @@ import {
   allGeographicalAreaSlugsQuery,
   allPoliticalIssueSlugsQuery,
 } from "@/lib/queries/politik";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://nackamoderaterna.se";
+import { siteUrl } from "@/lib/site";
 
 export const revalidate = 86400;
 
-type SlugEntry = { slug: string; lastModified?: string };
+type SlugEntry = { slug: string; lastModified?: string; isProtected?: boolean };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const cacheOpts = { next: { revalidate: 86400 } } as const;
   const [
     pages,
     news,
@@ -28,13 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     geographicalAreas,
     politicalIssues,
   ] = await Promise.all([
-    sanityClient.fetch<SlugEntry[]>(allPageSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allNewsSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allPoliticianSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allEventSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allPoliticalAreaSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allGeographicalAreaSlugsQuery, {}, cacheOpts),
-    sanityClient.fetch<SlugEntry[]>(allPoliticalIssueSlugsQuery, {}, cacheOpts),
+    sanityFetch<SlugEntry[]>(allPageSlugsQuery, {}, ["pages"]),
+    sanityFetch<SlugEntry[]>(allNewsSlugsQuery, {}, ["news"]),
+    sanityFetch<SlugEntry[]>(allPoliticianSlugsQuery, {}, ["politicians"]),
+    sanityFetch<SlugEntry[]>(allEventSlugsQuery, {}, ["events"]),
+    sanityFetch<SlugEntry[]>(allPoliticalAreaSlugsQuery, {}, ["politics"]),
+    sanityFetch<SlugEntry[]>(allGeographicalAreaSlugsQuery, {}, ["politics"]),
+    sanityFetch<SlugEntry[]>(allPoliticalIssueSlugsQuery, {}, ["politics"]),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -71,7 +68,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const newsRoutes: MetadataRoute.Sitemap = news.map(({ slug, lastModified }) => ({
+  // Protected articles are noindex, so leave them out.
+  const newsRoutes: MetadataRoute.Sitemap = news
+    .filter(({ isProtected }) => !isProtected)
+    .map(({ slug, lastModified }) => ({
     url: `${siteUrl}/nyheter/${slug}`,
     changeFrequency: "monthly",
     priority: 0.6,

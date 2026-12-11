@@ -44,3 +44,16 @@ export type WithDereferencedFields<
 > = Omit<TDoc, keyof TRefMap> & {
   [K in keyof TRefMap]?: Dereferenced<TRefMap[K]>;
 };
+
+/** A politician's role, as listed on their page. */
+export interface Role {
+  title: string;
+  description: string;
+  href?: string;
+}
+
+/**
+ * Portable Text as the queries return it: text blocks plus custom blocks
+ * (images, quotes, …). Accepted by <PortableText value={…} />.
+ */
+export type RichText = Array<{ _type: string; _key?: string; [key: string]: unknown }>;

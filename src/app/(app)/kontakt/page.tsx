@@ -1,36 +1,18 @@
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { sanityFetch } from "@/lib/sanity/fetch";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import type { Metadata } from "next";
 import { GlobalSettings } from "~/sanity.types";
 import { ContactPageClient } from "./ContactPageClient";
-import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
-import { ROUTE_BASE } from "@/lib/routes";
+import { listingMetadata } from "@/lib/utils/seo";
 import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "contact" },
-      { next: { revalidate: 86400 } }
-    ),
-    getGlobalSeoDefaults(),
-  ]);
-
-  const title =
-    listing?.seo?.title ||
-    listing?.title ||
-    "Kontakta oss | Nackamoderaterna";
-  const description =
-    listing?.seo?.description ||
-    "Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt.";
-
-  return buildMetadata({
-    title,
-    description,
-    image: listing?.seo?.image?.url ?? defaults.image,
+  return listingMetadata("contact", {
+    title: "Kontakta oss",
+    description:
+      "Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt.",
     url: "/kontakt",
   });
 }
@@ -39,33 +21,22 @@ export const revalidate = 86400;
 
 export default async function ContactPage() {
   const [settings, listing] = await Promise.all([
-    sanityClient.fetch<GlobalSettings | null>(globalSettingsQuery, {}, {
-      next: { revalidate: 86400 },
-    }),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "contact" },
-      {
-        next: { revalidate: 86400 },
-      }
-    ),
+    sanityFetch<GlobalSettings | null>(globalSettingsQuery, {}, ["layout"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "contact" }, ["listing-pages"]),
   ]);
 
   if (!settings) {
     return null;
   }
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Kontakt" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <ContactPageClient settings={settings} listing={listing} />
     </>
   );

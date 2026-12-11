@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/lib/components/shared/JsonLd";
 import type { Metadata } from "next";
 
 import { PageBuilder } from "@/lib/components/PageBuilder";
@@ -7,42 +8,29 @@ import { PageModal } from "@/lib/components/shared/PageModal";
 import { pageBySlugQuery } from "@/lib/queries/pages";
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import type { GlobalSettingsData } from "@/lib/queries/globalSettings";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generatePageMetadata } from "@/lib/utils/pageSeo";
 import type { PageData } from "@/lib/types/pages";
+import { organizationId, siteName, siteUrl, websiteId } from "@/lib/site";
 
 export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await sanityClient.fetch<PageData>(
-    pageBySlugQuery,
-    { slug: "hem" },
-    { next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] } },
-  );
+  const page = await sanityFetch<PageData>(pageBySlugQuery, { slug: "hem" }, ["pages", "news", "politicians", "events", "politics"]);
 
   return generatePageMetadata(page, "Nackamoderaterna");
 }
 
 export default async function Home() {
   const [page, settings] = await Promise.all([
-    sanityClient.fetch<PageData>(
-      pageBySlugQuery,
-      { slug: "hem" },
-      { next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] } },
-    ),
-    sanityClient.fetch<GlobalSettingsData>(
-      globalSettingsQuery,
-      {},
-      { next: { revalidate: 86400, tags: ["layout"] } },
-    ),
+    sanityFetch<PageData>(pageBySlugQuery, { slug: "hem" }, ["pages", "news", "politicians", "events", "politics"]),
+    sanityFetch<GlobalSettingsData>(globalSettingsQuery, {}, ["layout"]),
   ]);
 
   if (!page) {
     notFound();
   }
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://nackamoderaterna.se";
 
   const sameAs = settings
     ? [
@@ -54,10 +42,10 @@ export default async function Home() {
       ].filter(Boolean)
     : [];
 
-  const jsonLd: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: settings?.companyName ?? "Nackamoderaterna",
+  const organization: Record<string, unknown> = {
+    "@type": "PoliticalParty",
+    "@id": organizationId,
+    name: settings?.companyName ?? siteName,
     url: siteUrl,
     ...(settings?.logo && { logo: buildImageUrl(settings.logo, { width: 512 }) }),
     ...(settings?.contactInfo?.email && { email: settings.contactInfo.email }),
@@ -65,12 +53,25 @@ export default async function Home() {
     ...(sameAs.length > 0 && { sameAs }),
   };
 
+  // Other pages refer to the organization by its @id.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: siteName,
+        url: siteUrl,
+        inLanguage: "sv-SE",
+        publisher: { "@id": organizationId },
+      },
+    ],
+  };
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <PageModal
         modal={page.pageModal}
         pageSlug={page.slug?.current || "hem"}

@@ -1,7 +1,34 @@
-import { PortableTextComponents } from "@portabletext/react";
+import type {
+  PortableTextComponents,
+  PortableTextMarkComponentProps,
+  PortableTextTypeComponentProps,
+} from "@portabletext/react";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { SanityImage } from "./SanityImage";
 import Link from "next/link";
 import { Button } from "../ui/button";
+
+type ImageValue = SanityImageSource & {
+  asset?: unknown;
+  alt?: string | null;
+  caption?: string | null;
+};
+
+type QuoteValue = {
+  quote?: string | null;
+  name?: string | null;
+  title?: string | null;
+  link?: string | null;
+};
+
+type HighlightedLinkValue = {
+  title?: string | null;
+  description?: string | null;
+  linkUrl?: string | null;
+  linkText?: string | null;
+};
+
+type LinkMark = { _type: "link"; href?: string | null };
 
 /**
  * Shared PortableText components configuration for handling all block types
@@ -10,7 +37,7 @@ import { Button } from "../ui/button";
 export const portableTextComponents: PortableTextComponents = {
   types: {
     // Handle image blocks in PortableText
-    image: ({ value }: any) => {
+    image: ({ value }: PortableTextTypeComponentProps<ImageValue>) => {
       if (!value || !value.asset) {
         return null;
       }
@@ -37,7 +64,7 @@ export const portableTextComponents: PortableTextComponents = {
       );
     },
     // Handle rich text quote blocks (pull quote)
-    richTextQuote: ({ value }: any) => {
+    richTextQuote: ({ value }: PortableTextTypeComponentProps<QuoteValue>) => {
       if (!value) return null;
 
       const attribution = value.title
@@ -86,7 +113,9 @@ export const portableTextComponents: PortableTextComponents = {
       );
     },
     // Handle highlighted link blocks
-    richTextHighlightedLink: ({ value }: any) => {
+    richTextHighlightedLink: ({
+      value,
+    }: PortableTextTypeComponentProps<HighlightedLinkValue>) => {
       if (!value) return null;
 
       return (
@@ -121,7 +150,7 @@ export const portableTextComponents: PortableTextComponents = {
       );
     },
     // Handle blocks with undefined _type (when _type is literally "undefined" or missing)
-    undefined: ({ value }: any) => {
+    undefined: ({ value }) => {
       if (process.env.NODE_ENV === "development") {
         console.warn("PortableText: Block with undefined type", value);
       }
@@ -129,7 +158,7 @@ export const portableTextComponents: PortableTextComponents = {
     },
   },
   // Handle unknown block types gracefully (fallback for any unhandled types)
-  unknownType: ({ value, isInline }: any) => {
+  unknownType: ({ value, isInline }) => {
     if (process.env.NODE_ENV === "development") {
       console.warn("PortableText: Unknown block type", {
         type: value?._type,
@@ -140,13 +169,13 @@ export const portableTextComponents: PortableTextComponents = {
     return null;
   },
   marks: {
-    link: ({ value, children }: any) => {
+    link: ({ value, children }: PortableTextMarkComponentProps<LinkMark>) => {
       const target = (value?.href || "").startsWith("http")
         ? "_blank"
         : undefined;
       return (
         <a
-          href={value?.href}
+          href={value?.href ?? undefined}
           target={target}
           rel={target === "_blank" ? "noopener noreferrer" : undefined}
           className="text-brand-primary hover:text-brand-primary/80 underline underline-offset-2 transition-colors"
@@ -155,58 +184,58 @@ export const portableTextComponents: PortableTextComponents = {
         </a>
       );
     },
-    strong: ({ children }: any) => (
+    strong: ({ children }) => (
       <strong className="font-semibold">{children}</strong>
     ),
-    em: ({ children }: any) => <em className="italic">{children}</em>,
+    em: ({ children }) => <em className="italic">{children}</em>,
   },
   list: {
-    bullet: ({ children }: any) => (
+    bullet: ({ children }) => (
       <ul className="list-disc list-outside pl-6 my-5 space-y-1.5">
         {children}
       </ul>
     ),
-    number: ({ children }: any) => (
+    number: ({ children }) => (
       <ol className="list-decimal list-outside pl-6 my-5 space-y-1.5">
         {children}
       </ol>
     ),
   },
   listItem: {
-    bullet: ({ children }: any) => (
+    bullet: ({ children }) => (
       <li className="text-base md:text-lg leading-relaxed pl-1">{children}</li>
     ),
-    number: ({ children }: any) => (
+    number: ({ children }) => (
       <li className="text-base md:text-lg leading-relaxed pl-1">{children}</li>
     ),
   },
   block: {
-    h1: ({ children }: any) => (
+    h1: ({ children }) => (
       <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight text-foreground mt-12 mb-5 first:mt-0">
         {children}
       </h1>
     ),
-    h2: ({ children }: any) => (
+    h2: ({ children }) => (
       <h2 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight text-foreground mt-10 mb-4">
         {children}
       </h2>
     ),
-    h3: ({ children }: any) => (
+    h3: ({ children }) => (
       <h3 className="text-2xl md:text-3xl font-semibold leading-snug text-foreground mt-8 mb-3">
         {children}
       </h3>
     ),
-    h4: ({ children }: any) => (
+    h4: ({ children }) => (
       <h4 className="text-xl md:text-2xl font-semibold leading-snug text-foreground mt-6 mb-2">
         {children}
       </h4>
     ),
-    blockquote: ({ children }: any) => (
+    blockquote: ({ children }) => (
       <blockquote className="my-7 ml-2 border-l border-foreground/20 pl-5 italic text-foreground/70 text-base md:text-lg leading-relaxed">
         {children}
       </blockquote>
     ),
-    normal: ({ children }: any) => (
+    normal: ({ children }) => (
       <p className="text-base md:text-lg leading-relaxed text-foreground my-5">
         {children}
       </p>
