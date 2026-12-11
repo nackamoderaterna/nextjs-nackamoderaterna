@@ -102,8 +102,9 @@ export const protectedNewsContentQuery = groq`
 
 // Query to get all news slugs for static generation
 /**
- * Three unprotected articles to suggest under a protected article's password
- * form: ones sharing a political area first, then the latest.
+ * Three unprotected articles to suggest under a protected article (below the
+ * password form or the unlocked text): ones sharing a political area first,
+ * then the latest.
  */
 export const readMoreNewsQuery = groq`
 *[
