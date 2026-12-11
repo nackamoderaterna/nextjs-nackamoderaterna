@@ -1,4 +1,5 @@
-import type { LucideIcon } from "lucide-react";
+import { createElement, type ReactNode } from "react";
+import type { LucideIcon, LucideProps } from "lucide-react";
 import { cmsIcons } from "@/lib/icons/cmsIcons";
 
 /**
@@ -26,4 +27,13 @@ export function getLucideIcon(iconName?: string | null): LucideIcon | null {
   }
 
   return null;
+}
+
+/**
+ * Renders a CMS icon by name, or null. Use this instead of
+ * `const Icon = getLucideIcon(name)` + `<Icon />` in a component body.
+ */
+export function renderLucideIcon(iconName: string | null | undefined, props?: LucideProps): ReactNode {
+  const icon = getLucideIcon(iconName);
+  return icon ? createElement(icon, props) : null;
 }

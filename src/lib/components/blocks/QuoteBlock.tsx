@@ -42,7 +42,7 @@ export function QuoteBlock({ block }: { block: QuoteBlockProps }) {
       <BlockHeading title={title} anchorId={anchorId} />
       <div className={`${alignClass} flex flex-col ${flexAlignClass}`}>
         <blockquote className="text-2xl font-serif md:text-3xl font-light italic mb-8 leading-relaxed">
-          "{block.quote}"
+          &ldquo;{block.quote}&rdquo;
         </blockquote>
         {(block.author || block.authorImage) && (
           <div

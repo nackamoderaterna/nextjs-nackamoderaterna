@@ -8,7 +8,7 @@ export function createProtectHemDeleteAction(
   originalDeleteAction: DocumentActionComponent
 ): DocumentActionComponent {
   return function ProtectHemDeleteAction(props: DocumentActionProps) {
-    if ((props as any).type === "page" || (props as any).schemaType === "page") {
+    if (props.type === "page") {
       const doc = (props.draft || props.published) as {
         slug?: { current?: string };
       } | null;

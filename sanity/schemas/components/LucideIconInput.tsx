@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { createElement, useState, useMemo } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Stack, TextInput, Card, Grid, Box, Text, useTheme } from "@sanity/ui";
 import { set, unset } from "sanity";
 import { StringInputProps } from "sanity";
@@ -19,7 +20,7 @@ interface ThemeWithColor {
 }
 
 // Only these icons can be selected. The list is shared with the site.
-const ICON_MAP: Record<string, React.ComponentType<any>> = cmsIcons;
+const ICON_MAP: Record<string, LucideIcon> = cmsIcons;
 const CURATED_ICONS = cmsIconNames;
 
 const LucideIconInput: React.FC<StringInputProps> = (props) => {
@@ -45,11 +46,7 @@ const LucideIconInput: React.FC<StringInputProps> = (props) => {
     setSearch("");
   };
 
-  const resolveIcon = (name: string): React.ComponentType<any> | null => {
-    return ICON_MAP[name] ?? null;
-  };
-
-  const SelectedIcon = value ? resolveIcon(value) : null;
+  const selectedIcon = value && ICON_MAP[value] ? createElement(ICON_MAP[value], { size: 24 }) : null;
 
   return (
     <Stack space={3}>
@@ -74,9 +71,9 @@ const LucideIconInput: React.FC<StringInputProps> = (props) => {
                 </Text>
               </Box>
               <Stack space={2} style={{ alignItems: "flex-start" }}>
-                {SelectedIcon && (
+                {selectedIcon && (
                   <Box style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <SelectedIcon size={24} />
+                    {selectedIcon}
                     <Text size={1}>{value}</Text>
                   </Box>
                 )}
@@ -124,7 +121,7 @@ const LucideIconInput: React.FC<StringInputProps> = (props) => {
               </Box>
               <Grid columns={[3, 4, 5, 6]} gap={2}>
                 {filteredIcons.map((iconName) => {
-                  const Icon = resolveIcon(iconName);
+                  const Icon = ICON_MAP[iconName];
                   if (!Icon) return null;
 
                   const isSelected = value === iconName;

@@ -22,7 +22,6 @@ import {
   News,
   PoliticalArea,
   PoliticalIssue,
-  Politician,
 } from "~/sanity.types";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { ROUTE_BASE } from "@/lib/routes";

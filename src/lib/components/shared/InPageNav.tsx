@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Button } from "@/lib/components/ui/button";
 import { ButtonGroup } from "@/lib/components/ui/button-group";
-import { Section } from "./Section";
 
 type InPageNavProps = {
   entries: { id: string; label: string }[];
@@ -14,7 +13,6 @@ type InPageNavProps = {
 export function InPageNav({
   entries,
   label = "Innehåll",
-  showLabel = true,
 }: InPageNavProps) {
   if (entries.length === 0) return null;
 

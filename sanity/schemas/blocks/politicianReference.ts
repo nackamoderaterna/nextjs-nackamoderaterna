@@ -72,7 +72,7 @@ export const politicianBlock = defineType({
       headingAnchorId,
     }: {
       mode: 'manual' | 'kommunalrad'
-      items?: any[]
+      items?: unknown[]
       headingAnchorId?: string
     }) => {
       const subtitles = {

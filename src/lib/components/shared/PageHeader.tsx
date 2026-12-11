@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/lib/components/ui/button";
 import { SanityImage } from "./SanityImage";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { renderLucideIcon } from "@/lib/utils/iconUtils";
 import type { PageHeaderData } from "@/lib/types/pages";
 import { resolveButtonLink } from "@/lib/utils/linkUtils";
 
@@ -33,9 +33,7 @@ export function PageHeader({ title, pageHeader }: PageHeaderProps) {
   const hasImage = headerImage != null;
   const imageHeight = pageHeader?.imageHeight || "medium";
 
-  const CtaIcon = ctaButton?.icon?.name
-    ? getLucideIcon(ctaButton.icon.name)
-    : null;
+  const ctaIcon = renderLucideIcon(ctaButton?.icon?.name, { className: "h-4 w-4" });
   const { href: ctaHref, isExternal: ctaIsExternal } = ctaButton
     ? resolveButtonLink(ctaButton)
     : { href: null, isExternal: false };
@@ -57,12 +55,12 @@ export function PageHeader({ title, pageHeader }: PageHeaderProps) {
           <Button asChild size="lg">
             {ctaIsExternal ? (
               <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-                {CtaIcon && <CtaIcon className="h-4 w-4" />}
+                {ctaIcon}
                 {ctaButton.label}
               </a>
             ) : (
               <Link href={ctaHref}>
-                {CtaIcon && <CtaIcon className="h-4 w-4" />}
+                {ctaIcon}
                 {ctaButton.label}
               </Link>
             )}

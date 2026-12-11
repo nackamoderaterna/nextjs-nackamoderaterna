@@ -1,4 +1,4 @@
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { renderLucideIcon } from "@/lib/utils/iconUtils";
 import {
   CategoryBadgeView,
   type CategoryBadgeSize,
@@ -18,8 +18,7 @@ interface CategoryBadgeProps {
  * <CmsIcon> (see PoliticalIssueItem).
  */
 export function CategoryBadge({ icon, ...props }: CategoryBadgeProps) {
-  const Icon = icon?.name ? getLucideIcon(icon.name) : null;
   return (
-    <CategoryBadgeView {...props} icon={Icon && <Icon className="shrink-0" />} />
+    <CategoryBadgeView {...props} icon={renderLucideIcon(icon?.name, { className: "shrink-0" })} />
   );
 }

@@ -2,10 +2,9 @@ import {
   GeographicalArea,
   News,
   PoliticalArea,
-  PoliticalIssue,
   Politician,
 } from "~/sanity.types";
-import { Dereferenced, WithDereferencedFields, WithEffectiveDate } from "./shared";
+import { WithDereferencedFields, WithEffectiveDate } from "./shared";
 
 export type NewsDocumentWithUrl = {
   title?: string;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { type ReactNode } from "react";
 import { SanityImage } from "@/lib/components/shared/SanityImage";
-import { getLucideIcon } from "@/lib/utils/iconUtils";
+import { renderLucideIcon } from "@/lib/utils/iconUtils";
 
 interface ContentHeroProps {
   title: string;
@@ -30,9 +30,9 @@ export function ContentHero({
   variant = "default",
   children,
 }: ContentHeroProps) {
-  const Icon = icon?.name ? getLucideIcon(icon.name) : null;
+  const iconNode = renderLucideIcon(icon?.name, { className: "h-7 w-7 text-brand-primary" });
   const showImage = !!image;
-  const showIcon = !showImage && !!Icon;
+  const showIcon = !showImage && !!iconNode;
   const isRight = imagePosition === "right";
 
   const imageClasses =
@@ -63,7 +63,7 @@ export function ContentHero({
           </div>
         ) : showIcon ? (
           <div className="flex md:h-24 md:w-24 h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10">
-            <Icon className="h-7 w-7 text-brand-primary" />
+            {iconNode}
           </div>
         ) : null}
         <div className="flex flex-col gap-2 w-full ">

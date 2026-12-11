@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Separator } from "../ui/separator";
 
 interface SectionProps {
   /** Optional section heading (e.g. "Aktuellt inom Nacka") */

@@ -111,6 +111,8 @@ The form is rate-limited to 5 submissions per IP address per 15 minutes. That li
 
 The site is deployed on Vercel. Pushes to `main` deploy production; pull requests get preview deployments.
 
+Pull requests and pushes to `main` run lint and a type check in GitHub Actions (`.github/workflows/ci.yml`). A red check should block merging; Vercel previews cover the build.
+
 ## Scripts
 
 | Command | What it does |

@@ -1,5 +1,5 @@
 import { groq } from "next-sanity";
-import { byEffectiveDateDesc, effectiveDate, newsCardFields, politicalAreaRef, isListed } from "./fragments";
+import { byEffectiveDateDesc, newsCardFields, politicalAreaRef, isListed } from "./fragments";
 
 export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][0] {
   _id,
