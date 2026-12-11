@@ -26,10 +26,9 @@ import {
 } from "~/sanity.types";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { Sidebar } from "@/lib/components/shared/Sidebar";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import {
   SidebarList,
   SidebarListItem,
@@ -200,23 +199,19 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
 
   const sidebar = <div className="grid gap-4">{sidebarItems}</div>;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politik", url: ROUTE_BASE.POLITICS },
     { name: "Sakfrågor", url: ROUTE_BASE.POLITICS_ISSUES },
     { name: data.question ?? slug },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background flex flex-col">
-      <main className="flex-1">
+      <div className="flex-1">
         <PageContainer paddingY="default">
-          <SetBreadcrumbTitle title={data.question || ""} />
           <ContentHero pageType="Sakfråga" title={data.question || ""} />
 
           <ContentWithSidebar mainContent={main} sidebarContent={sidebar} />
@@ -268,7 +263,7 @@ export default async function PoliticalIssueSinglePage({ params }: Props) {
               </Section>
             )}
         </PageContainer>
-      </main>
+      </div>
     </div>
     </>
   );

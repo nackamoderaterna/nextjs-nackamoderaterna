@@ -7,7 +7,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { ListingPageLayout } from "@/lib/components/shared/ListingPageLayout";
 import { Section } from "@/lib/components/shared/Section";
 import type { ListingPage } from "@/lib/types/pages";
@@ -48,18 +48,15 @@ export default async function PolitikSakfragorPage() {
   // Section title from CMS with fallback
   const title = listing?.sectionTitles?.sakfragorAll || "Alla sakfrågor";
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politik", url: ROUTE_BASE.POLITICS },
     { name: "Sakfrågor" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background">
       <ListingPageLayout
         title={listing?.title}

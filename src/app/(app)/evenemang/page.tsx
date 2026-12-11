@@ -12,7 +12,7 @@ import { Metadata } from "next";
 import { Event } from "~/sanity.types";
 import type { ListingPage } from "@/lib/types/pages";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 
 const EVENTS_CACHE_SECONDS = 86400;
 const PAGE_SIZE = 10;
@@ -73,23 +73,20 @@ export default async function EventsPage({
     sanityFetch<{ items: Event[]; total: number }>(pastQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
   ]);
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Evenemang" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <ListingPageLayout
         title={listing?.title}
         intro={listing?.intro}
         fallbackTitle="Evenemang"
         paddingY="top"
-        as="main"
+        as="div"
       >
         <EventFilters eventTypes={eventTypes} />
         <EventTabs

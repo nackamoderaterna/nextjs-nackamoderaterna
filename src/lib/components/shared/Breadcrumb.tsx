@@ -1,85 +1,67 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { useBreadcrumbTitle } from "./BreadcrumbTitleContext";
+import {
+  buildBreadcrumbJsonLd,
+  type BreadcrumbItem,
+} from "@/lib/utils/breadcrumbJsonLd";
 
-const SEGMENT_LABELS: Record<string, string> = {
-  politik: "Politik",
-  kategori: "Kategorier",
-  omrade: "Områden",
-  sakfragor: "Sakfrågor",
-  politiker: "Politiker",
-  nyheter: "Nyheter",
-  evenemang: "Evenemang",
-  kontakt: "Kontakt",
-};
+export type { BreadcrumbItem };
 
-function humanizeSlug(slug: string): string {
-  return slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
-}
-
-export function Breadcrumb() {
-  const pathname = usePathname();
-  const breadcrumbTitle = useBreadcrumbTitle();
-
-  if (pathname === "/") {
-    return null;
-  }
-
-  const segments = pathname.split("/").filter(Boolean);
-  const items: { href: string; label: string; isLast: boolean }[] = [
-    { href: "/", label: "Hem", isLast: false },
-  ];
-
-  let currentPath = "";
-  segments.forEach((segment, index) => {
-    currentPath += `/${segment}`;
-    const isLast = index === segments.length - 1;
-    const label =
-      isLast && breadcrumbTitle?.title
-        ? breadcrumbTitle.title
-        : SEGMENT_LABELS[segment] ?? humanizeSlug(segment);
-    items.push({ href: currentPath, label, isLast });
-  });
+/**
+ * The breadcrumb trail and its BreadcrumbList JSON-LD, both built from the
+ * same items. Rendered on the server, so the HTML has the real page title.
+ * The last item is the current page and has no `url`.
+ */
+export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
+  if (items.length === 0) return null;
 
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className="border-b border-border bg-muted/30  py-3"
-    >
-      <div className="max-w-7xl mx-auto flex items-center gap-2 px-4 md-p6 lg:px-8 text-sm text-muted-foreground">
-        {items.map((item, index) => (
-          <span
-            key={item.href}
-            className={`flex items-center gap-2 ${item.isLast ? "min-w-0 flex-1" : "shrink-0"}`}
-          >
-            {index > 0 && (
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-            )}
-            {item.isLast ? (
-              <span
-                className="font-medium text-foreground block truncate"
-                aria-current="page"
-                title={item.label}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildBreadcrumbJsonLd(items)),
+        }}
+      />
+      <nav
+        aria-label="Brödsmulor"
+        className="border-b border-border bg-muted/30 py-3"
+      >
+        <ol className="max-w-7xl mx-auto flex items-center gap-2 px-4 md:px-6 lg:px-8 text-sm text-muted-foreground">
+          {items.map((item, index) => {
+            const isLast = index === items.length - 1;
+            return (
+              <li
+                key={`${index}-${item.name}`}
+                className={`flex items-center gap-2 ${isLast ? "min-w-0 flex-1" : "shrink-0"}`}
               >
-                {item.label}
-              </span>
-            ) : (
-              <Link
-                href={item.href}
-                className="hover:text-foreground hover:underline transition-colors shrink-0"
-              >
-                {item.label}
-              </Link>
-            )}
-          </span>
-        ))}
-      </div>
-    </nav>
+                {index > 0 && (
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-muted-foreground/60"
+                  />
+                )}
+                {isLast || !item.url ? (
+                  <span
+                    className="font-medium text-foreground block truncate"
+                    aria-current={isLast ? "page" : undefined}
+                    title={item.name}
+                  >
+                    {item.name}
+                  </span>
+                ) : (
+                  <Link
+                    href={item.url}
+                    className="hover:text-foreground hover:underline transition-colors shrink-0"
+                  >
+                    {item.name}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    </>
   );
 }

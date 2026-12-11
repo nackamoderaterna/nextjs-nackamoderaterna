@@ -1,6 +1,4 @@
 import Header from "@/lib/components/shared/Header";
-import { Breadcrumb } from "@/lib/components/shared/Breadcrumb";
-import { BreadcrumbTitleProvider } from "@/lib/components/shared/BreadcrumbTitleContext";
 import "../globals.css";
 import { Footer } from "@/lib/components/shared/Footer";
 import { Analytics } from "@vercel/analytics/react";
@@ -33,14 +31,11 @@ export default function RootLayout({
         >
           Hoppa till innehåll
         </a>
-        <BreadcrumbTitleProvider>
-          <Header />
-          <main id="main" tabIndex={-1} className="flex flex-col outline-none">
-            <Breadcrumb />
-            <div className="flex-1">{children}</div>
-          </main>
-          <Footer />
-        </BreadcrumbTitleProvider>
+        <Header />
+        <main id="main" tabIndex={-1} className="flex flex-col outline-none">
+          <div className="flex-1">{children}</div>
+        </main>
+        <Footer />
         <Analytics />
         <SpeedInsights />
       </body>

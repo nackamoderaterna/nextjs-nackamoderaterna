@@ -4,7 +4,6 @@ import { NewsExpanded } from "@/lib/types/news";
 import { newsQuery, allNewsSlugsQuery } from "@/lib/queries/nyheter";
 import { NewsArticleImage } from "@/lib/components/news/NewsArticleImage";
 import { Section } from "@/lib/components/shared/Section";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { formatDate } from "@/lib/utils/dateUtils";
 import { PortableText } from "next-sanity";
 import { NewsSidebar } from "@/lib/components/news/NewsSidebar";
@@ -17,7 +16,7 @@ import {
   getGlobalSeoDefaults,
 } from "@/lib/utils/seo";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import Link from "next/link";
 import { NewsCard } from "@/lib/components/news/NewsCard";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
@@ -86,11 +85,11 @@ export default async function NewsArticlePage({
       ? buildImageUrl(news.mainImage, { width: 1200, height: 630 })
       : undefined;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Nyheter", url: ROUTE_BASE.NEWS },
     { name: news.title ?? slug },
-  ]);
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -156,16 +155,12 @@ export default async function NewsArticlePage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="max-w-7xl mx-auto mt-8 px-4">
-        <SetBreadcrumbTitle title={news.title ?? ""} />
         {/* Header: metadata left + image right */}
         <div className="flex flex-col md:flex-row items-center gap-6 border-b border-border pb-6 mb-8">
           {headerContent}

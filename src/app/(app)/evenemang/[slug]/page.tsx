@@ -22,10 +22,9 @@ import Link from "next/link";
 import { CalendarDays, CalendarPlus, Clock, MapPin, UserPlus } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { ContentHero } from "@/lib/components/shared/ContentHero";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
 import { siteUrl } from "@/lib/site";
 
@@ -134,11 +133,11 @@ export default async function EventPage({ params }: Props) {
     ? buildImageUrl(event.image, { width: 1200, height: 630 })
     : seoDefaults.image;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Evenemang", url: ROUTE_BASE.EVENTS },
     { name: event.title ?? slug },
-  ]);
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -176,16 +175,12 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PageContainer as="main" paddingY="default">
-        <SetBreadcrumbTitle title={event.title ?? "Evenemang"} />
+      <PageContainer as="div" paddingY="default">
         <ContentHero
           pageType={`Evenemang${event.isPublic ? " · Publikt" : ""}`}
           title={event.title ?? "Evenemang"}

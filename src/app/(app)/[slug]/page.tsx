@@ -4,11 +4,10 @@ import type { Metadata } from "next";
 import { PageBuilder } from "@/lib/components/PageBuilder";
 import { PageModal } from "@/lib/components/shared/PageModal";
 import { PageHeader } from "@/lib/components/shared/PageHeader";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { pageBySlugQuery, allPageSlugsQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { generatePageMetadata } from "@/lib/utils/pageSeo";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import type { PageData } from "@/lib/types/pages";
 
 export const revalidate = 86400;
@@ -46,18 +45,14 @@ export default async function SanityPage({
     notFound();
   }
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: page.title ?? slug },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <SetBreadcrumbTitle title={page.title ?? ""} />
+      <Breadcrumb items={breadcrumbItems} />
       <PageModal modal={page.pageModal} pageSlug={page.slug?.current || slug} />
       <PageHeader
         title={page.title ?? undefined}

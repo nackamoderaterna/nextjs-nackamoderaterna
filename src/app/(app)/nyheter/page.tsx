@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import type { ListingPage } from "@/lib/types/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
@@ -38,17 +38,14 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const type = params.type || null;
   const currentPage = Math.max(1, parseInt(params.page ?? "1", 10));
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Nyheter" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <NewsListing areaSlug={area} typeParam={type} currentPage={currentPage} />
     </>
   );

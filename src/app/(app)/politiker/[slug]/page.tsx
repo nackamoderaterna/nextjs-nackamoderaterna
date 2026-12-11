@@ -17,7 +17,6 @@ import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { ResponsiveGrid } from "@/lib/components/shared/ResponsiveGrid";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
 import { Section } from "@/lib/components/shared/Section";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { mapPoliticianRoles } from "@/lib/utils/mapPoliticianRoles";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { formatPhoneNumber } from "@/lib/utils/phoneUtils";
@@ -34,7 +33,7 @@ import {
 import { Metadata } from "next";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { Button } from "@/lib/components/ui/button";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
 import { siteUrl } from "@/lib/site";
@@ -135,11 +134,11 @@ export default async function PoliticianPage({
     ? buildImageUrl(politician.image, { width: 1200, height: 630 })
     : undefined;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politiker", url: ROUTE_BASE.POLITICIANS },
     { name: politician.name ?? slug },
-  ]);
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -155,16 +154,12 @@ export default async function PoliticianPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PageContainer as="main" paddingY="compact">
-        <SetBreadcrumbTitle title={politician.name ?? ""} />
+      <PageContainer as="div" paddingY="compact">
         <ContentHero
           pageType="Politiker"
           image={politician.image}

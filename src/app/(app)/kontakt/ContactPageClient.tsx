@@ -162,7 +162,7 @@ export function ContactPageClient({
       intro={listing?.intro}
       fallbackTitle="Kontakta oss"
       fallbackIntro="Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt."
-      as="main"
+      as="div"
     >
       <ContentWithSidebar
         mainContent={mainContent}

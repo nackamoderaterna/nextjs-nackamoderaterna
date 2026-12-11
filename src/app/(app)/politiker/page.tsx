@@ -7,7 +7,7 @@ import {
 } from "@/lib/politicians";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { PoliticianSection } from "@/lib/components/politician/PoliticianSection";
 import { PoliticiansViewSwitcher } from "@/lib/components/politician/politicians-table/PoliticiansViewSwitcher";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
@@ -78,17 +78,14 @@ export default async function PoliticiansPage() {
     other: listing?.sectionTitles?.otherPoliticians || defaultSectionTitles.other,
   };
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Politiker" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div>
       <ListingPageLayout
         title={listing?.title}

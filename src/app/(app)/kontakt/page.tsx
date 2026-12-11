@@ -1,7 +1,7 @@
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import type { Metadata } from "next";
 import { GlobalSettings } from "~/sanity.types";
 import { ContactPageClient } from "./ContactPageClient";
@@ -43,17 +43,14 @@ export default async function ContactPage() {
     return null;
   }
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Kontakt" },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <ContactPageClient settings={settings} listing={listing} />
     </>
   );

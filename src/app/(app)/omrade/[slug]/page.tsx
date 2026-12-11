@@ -24,12 +24,11 @@ import {
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
 import { ROUTE_BASE } from "@/lib/routes";
-import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
+import { Breadcrumb, type BreadcrumbItem } from "@/lib/components/shared/Breadcrumb";
 import { getEffectiveDate } from "@/lib/utils/getEffectiveDate";
 import { PeopleCard } from "@/lib/components/politician/PeopleCard";
 import { Sidebar } from "@/lib/components/shared/Sidebar";
 import { PageContainer } from "@/lib/components/shared/PageContainer";
-import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 
 // Generate static params for all geographical areas at build time
 export async function generateStaticParams() {
@@ -128,22 +127,18 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
       </Sidebar>
     ) : null;
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  const breadcrumbItems: BreadcrumbItem[] = [
     { name: "Hem", url: "/" },
     { name: "Områden", url: ROUTE_BASE.AREAS },
     { name: data.name ?? slug },
-  ]);
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <Breadcrumb items={breadcrumbItems} />
       <div className="bg-background flex flex-col">
-      <main className="flex-1">
+      <div className="flex-1">
         <PageContainer paddingY="default">
-          <SetBreadcrumbTitle title={data.name || ""} />
           <ContentHero
             pageType="Område"
             title={data.name || ""}
@@ -191,7 +186,7 @@ export default async function GeographicalAreaSinglePage({ params }: Props) {
             </Section>
           )}
         </PageContainer>
-      </main>
+      </div>
     </div>
     </>
   );
