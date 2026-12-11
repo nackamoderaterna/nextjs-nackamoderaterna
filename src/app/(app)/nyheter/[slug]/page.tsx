@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { NewsExpanded } from "@/lib/types/news";
 import { newsQuery, allNewsSlugsQuery } from "@/lib/queries/nyheter";
 import { NewsArticleImage } from "@/lib/components/news/NewsArticleImage";
@@ -24,7 +24,7 @@ import { getLucideIcon } from "@/lib/utils/iconUtils";
 
 // Generate static params for all news articles at build time
 export async function generateStaticParams() {
-  const news = await sanityClient.fetch<{ slug: string }[]>(allNewsSlugsQuery);
+  const news = await sanityFetch<{ slug: string }[]>(allNewsSlugsQuery, {}, ["news"]);
 
   return news.map((article) => ({
     slug: article.slug,
@@ -38,11 +38,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const [news, defaults] = await Promise.all([
-    sanityClient.fetch<NewsExpanded>(
-      newsQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["news"] } },
-    ),
+    sanityFetch<NewsExpanded>(newsQuery, { slug }, ["news"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -78,13 +74,7 @@ export default async function NewsArticlePage({
 }) {
   const { slug } = await params;
 
-  const news = await sanityClient.fetch<NewsExpanded>(
-    newsQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["news"] },
-    },
-  );
+  const news = await sanityFetch<NewsExpanded>(newsQuery, { slug }, ["news"]);
 
   if (!news) {
     notFound();

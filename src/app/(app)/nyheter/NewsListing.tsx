@@ -1,7 +1,7 @@
 import { NewsCard, type SeriesRef } from "@/lib/components/news/NewsCard";
 import { Pagination } from "@/lib/components/news/Pagination";
 import { NewsFilters } from "@/lib/components/news/NewsFilters";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import {
   newsListPaginatedQuery,
   allPoliticalAreasQuery,
@@ -63,22 +63,14 @@ export async function NewsListing({
   const end = start + ITEMS_PER_PAGE;
 
   const [result, politicalAreas, listing] = await Promise.all([
-    sanityClient.fetch<NewsListPaginatedResult>(
-      newsListPaginatedQuery,
-      {
+    sanityFetch<NewsListPaginatedResult>(newsListPaginatedQuery, {
         start,
         end,
         areaSlug: areaSlug || null,
         variant: variantFilter,
-      },
-      { next: { revalidate: 86400, tags: ["news"] } }
-    ),
-    sanityClient.fetch<any[]>(allPoliticalAreasQuery, {}, { next: { revalidate: 86400, tags: ["news", "politics"] } }),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "news" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+      }, ["news"]),
+    sanityFetch<any[]>(allPoliticalAreasQuery, {}, ["news", "politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "news" }, ["listing-pages"]),
   ]);
 
   const { items: newsList, total } = result;

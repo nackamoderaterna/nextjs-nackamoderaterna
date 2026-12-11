@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { singleEventQuery, allEventSlugsQuery } from "@/lib/queries/events";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { Event } from "~/sanity.types";
@@ -31,7 +31,7 @@ import { portableTextToPlainText } from "@/lib/utils/portableText";
 // Generate static params for all events at build time
 export async function generateStaticParams() {
   const events =
-    await sanityClient.fetch<{ slug: string }[]>(allEventSlugsQuery);
+    await sanityFetch<{ slug: string }[]>(allEventSlugsQuery, {}, ["events"]);
 
   return events.map((event) => ({
     slug: event.slug,
@@ -47,11 +47,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [event, defaults] = await Promise.all([
-    sanityClient.fetch<Event | null>(
-      singleEventQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["events"] } },
-    ),
+    sanityFetch<Event | null>(singleEventQuery, { slug }, ["events"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -86,11 +82,7 @@ export const revalidate = 86400;
 export default async function EventPage({ params }: Props) {
   const { slug } = await params;
   const [event, seoDefaults] = await Promise.all([
-    sanityClient.fetch<Event | null>(
-      singleEventQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["events"] } },
-    ),
+    sanityFetch<Event | null>(singleEventQuery, { slug }, ["events"]),
     getGlobalSeoDefaults(),
   ]);
 

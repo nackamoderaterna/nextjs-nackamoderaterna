@@ -7,7 +7,7 @@ import { PageModal } from "@/lib/components/shared/PageModal";
 import { pageBySlugQuery } from "@/lib/queries/pages";
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import type { GlobalSettingsData } from "@/lib/queries/globalSettings";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generatePageMetadata } from "@/lib/utils/pageSeo";
 import type { PageData } from "@/lib/types/pages";
@@ -15,27 +15,15 @@ import type { PageData } from "@/lib/types/pages";
 export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await sanityClient.fetch<PageData>(
-    pageBySlugQuery,
-    { slug: "hem" },
-    { next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] } },
-  );
+  const page = await sanityFetch<PageData>(pageBySlugQuery, { slug: "hem" }, ["pages", "news", "politicians", "events", "politics"]);
 
   return generatePageMetadata(page, "Nackamoderaterna");
 }
 
 export default async function Home() {
   const [page, settings] = await Promise.all([
-    sanityClient.fetch<PageData>(
-      pageBySlugQuery,
-      { slug: "hem" },
-      { next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] } },
-    ),
-    sanityClient.fetch<GlobalSettingsData>(
-      globalSettingsQuery,
-      {},
-      { next: { revalidate: 86400, tags: ["layout"] } },
-    ),
+    sanityFetch<PageData>(pageBySlugQuery, { slug: "hem" }, ["pages", "news", "politicians", "events", "politics"]),
+    sanityFetch<GlobalSettingsData>(globalSettingsQuery, {}, ["layout"]),
   ]);
 
   if (!page) {

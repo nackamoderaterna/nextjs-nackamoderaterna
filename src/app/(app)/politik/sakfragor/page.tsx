@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { allPoliticalIssuesQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
@@ -15,11 +15,7 @@ import type { PoliticalIssueWithAreas } from "@/lib/components/politics/politica
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politikSakfragor" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikSakfragor" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -43,12 +39,8 @@ export const revalidate = 86400;
 
 export default async function PolitikSakfragorPage() {
   const [allIssues, listing] = await Promise.all([
-    sanityClient.fetch<PoliticalIssueWithAreas[]>(allPoliticalIssuesQuery, {}, {
-      next: { revalidate: 86400, tags: ["politics"] },
-    }),
-    sanityClient.fetch<ListingPage>(listingPageByKeyQuery, { key: "politikSakfragor" }, {
-      next: { revalidate: 86400, tags: ["listing-pages"] },
-    }),
+    sanityFetch<PoliticalIssueWithAreas[]>(allPoliticalIssuesQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikSakfragor" }, ["listing-pages"]),
   ]);
 
   // Section title from CMS with fallback

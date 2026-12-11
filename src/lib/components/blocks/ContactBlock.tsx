@@ -1,7 +1,7 @@
 import { IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
 import Link from "next/link";
 import Block from "./Block";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import { GlobalSettings } from "~/sanity.types";
 import { ContactForm } from "../shared/ContactForm";
@@ -21,11 +21,7 @@ export async function ContactBlock({ block }: { block: ContactBlockProps }) {
   const anchorId = getBlockHeading(block).anchorId ?? undefined;
   let contactInfo: GlobalSettings | null = null;
   if (block.showContactInfo) {
-    contactInfo = await sanityClient.fetch<GlobalSettings>(
-      globalSettingsQuery,
-      {},
-      { next: { revalidate: 86400 } }
-    );
+    contactInfo = await sanityFetch<GlobalSettings>(globalSettingsQuery, {}, ["layout"]);
   }
 
   const formatAddress = (address: {

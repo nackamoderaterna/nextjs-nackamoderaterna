@@ -5,7 +5,7 @@ import { groq } from "next-sanity";
 import { Mail, Phone, ArrowLeft } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Separator } from "@/lib/components/ui/separator";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { globalSettingsQuery, type GlobalSettingsData } from "@/lib/queries/globalSettings";
 import { SanityImage } from "@/lib/components/shared/SanityImage";
 import { formatPhoneNumber } from "@/lib/utils/phoneUtils";
@@ -123,8 +123,8 @@ function ContactGrid({ rows }: { rows: ContactEntry[] }) {
 
 export default async function NotFound() {
   const [settings, kommunalrad] = await Promise.all([
-    sanityClient.fetch<GlobalSettingsData>(globalSettingsQuery, {}, { next: { revalidate: 3600 } }),
-    sanityClient.fetch<KommunalradPolitician[]>(kommunalradQuery, {}, { next: { revalidate: 3600 } }),
+    sanityFetch<GlobalSettingsData>(globalSettingsQuery, {}, ["layout"], 3600),
+    sanityFetch<KommunalradPolitician[]>(kommunalradQuery, {}, ["politicians"], 3600),
   ]);
 
   const press = settings?.pressContactInfo;

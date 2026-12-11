@@ -6,7 +6,7 @@ import {
   sectionTitles as defaultSectionTitles,
 } from "@/lib/politicians";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 import { PoliticianSection } from "@/lib/components/politician/PoliticianSection";
 import { PoliticiansViewSwitcher } from "@/lib/components/politician/politicians-table/PoliticiansViewSwitcher";
@@ -22,11 +22,7 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politicians" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politicians" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -59,20 +55,8 @@ function sortByName(politicians: PoliticianWithNamnd[]): PoliticianWithNamnd[] {
 
 export default async function PoliticiansPage() {
   const [politiciansRaw, listing] = await Promise.all([
-    sanityClient.fetch<PoliticianWithNamnd[]>(
-      politiciansDirectoryQuery,
-      {},
-      {
-        next: { revalidate: 86400, tags: ["politicians"] },
-      }
-    ),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politicians" },
-      {
-        next: { revalidate: 86400, tags: ["listing-pages"] },
-      }
-    ),
+    sanityFetch<PoliticianWithNamnd[]>(politiciansDirectoryQuery, {}, ["politicians"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politicians" }, ["listing-pages"]),
   ]);
   
   // Clean all invisible Unicode characters from politician data

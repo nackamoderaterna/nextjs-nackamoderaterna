@@ -6,7 +6,7 @@ import { PageModal } from "@/lib/components/shared/PageModal";
 import { PageHeader } from "@/lib/components/shared/PageHeader";
 import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleContext";
 import { pageBySlugQuery, allPageSlugsQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { generatePageMetadata } from "@/lib/utils/pageSeo";
 import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 import type { PageData } from "@/lib/types/pages";
@@ -15,9 +15,7 @@ export const revalidate = 86400;
 
 // Generate static params for all pages at build time
 export async function generateStaticParams() {
-  const pages = await sanityClient.fetch<{ slug: string }[]>(
-    allPageSlugsQuery
-  );
+  const pages = await sanityFetch<{ slug: string }[]>(allPageSlugsQuery, {}, ["pages"]);
   
   return pages.map((page) => ({
     slug: page.slug,
@@ -30,11 +28,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = await sanityClient.fetch<PageData>(
-    pageBySlugQuery,
-    { slug },
-    { next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] } }
-  );
+  const page = await sanityFetch<PageData>(pageBySlugQuery, { slug }, ["pages", "news", "politicians", "events", "politics"]);
 
   return generatePageMetadata(page, "Sidan hittades inte");
 }
@@ -46,13 +40,7 @@ export default async function SanityPage({
 }) {
   const { slug } = await params;
 
-  const page = await sanityClient.fetch<PageData>(
-    pageBySlugQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["pages", "news", "politicians", "events", "politics"] },
-    }
-  );
+  const page = await sanityFetch<PageData>(pageBySlugQuery, { slug }, ["pages", "news", "politicians", "events", "politics"]);
 
   if (!page) {
     notFound();

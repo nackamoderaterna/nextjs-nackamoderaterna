@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { searchQuery, SearchData, buildSearchItems } from "@/lib/queries/search";
 
 export const revalidate = 86400;
 
 export async function GET() {
-  const data = await sanityClient.fetch<SearchData>(searchQuery, {}, {
-    next: { revalidate: 86400 },
-  });
+  const data = await sanityFetch<SearchData>(searchQuery, {}, ["pages", "news", "politicians", "events", "politics"]);
 
   const items = buildSearchItems(data);
 

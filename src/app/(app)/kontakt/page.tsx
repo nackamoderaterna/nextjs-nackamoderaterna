@@ -1,6 +1,6 @@
 import { globalSettingsQuery } from "@/lib/queries/globalSettings";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 import type { Metadata } from "next";
 import { GlobalSettings } from "~/sanity.types";
@@ -11,11 +11,7 @@ import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "contact" },
-      { next: { revalidate: 86400 } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "contact" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -39,16 +35,8 @@ export const revalidate = 86400;
 
 export default async function ContactPage() {
   const [settings, listing] = await Promise.all([
-    sanityClient.fetch<GlobalSettings | null>(globalSettingsQuery, {}, {
-      next: { revalidate: 86400 },
-    }),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "contact" },
-      {
-        next: { revalidate: 86400 },
-      }
-    ),
+    sanityFetch<GlobalSettings | null>(globalSettingsQuery, {}, ["layout"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "contact" }, ["listing-pages"]),
   ]);
 
   if (!settings) {

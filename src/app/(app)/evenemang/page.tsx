@@ -6,7 +6,7 @@ import {
   buildPaginatedEventsQuery,
 } from "@/lib/queries/events";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { Event } from "~/sanity.types";
@@ -19,11 +19,7 @@ const PAGE_SIZE = 10;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "events" },
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "events" }, ["listing-pages"], EVENTS_CACHE_SECONDS),
     getGlobalSeoDefaults(),
   ]);
 
@@ -71,26 +67,10 @@ export default async function EventsPage({
   if (typeSlug) queryParams.eventTypeSlug = typeSlug;
 
   const [listing, eventTypes, upcomingData, pastData] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "events" },
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["listing-pages"] } }
-    ),
-    sanityClient.fetch<EventTypeDoc[]>(
-      eventTypesQuery,
-      {},
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
-    sanityClient.fetch<{ items: Event[]; total: number }>(
-      upcomingQuery,
-      queryParams,
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
-    sanityClient.fetch<{ items: Event[]; total: number }>(
-      pastQuery,
-      queryParams,
-      { next: { revalidate: EVENTS_CACHE_SECONDS, tags: ["events"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "events" }, ["listing-pages"], EVENTS_CACHE_SECONDS),
+    sanityFetch<EventTypeDoc[]>(eventTypesQuery, {}, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<{ items: Event[]; total: number }>(upcomingQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
+    sanityFetch<{ items: Event[]; total: number }>(pastQuery, queryParams, ["events"], EVENTS_CACHE_SECONDS),
   ]);
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

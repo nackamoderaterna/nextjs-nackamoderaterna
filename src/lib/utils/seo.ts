@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { groq } from "next-sanity";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 
 interface GenerateMetadataParams {
   title: string;
@@ -21,27 +22,24 @@ export interface GlobalSeoDefaults {
 
 /** Fetches globalSettings seo.image (with logo fallback) and seo.description. */
 export async function getGlobalSeoDefaults(): Promise<GlobalSeoDefaults> {
-  const settings = await sanityClient.fetch<{
-    logo?: unknown;
-    seo?: { description?: string; image?: { url?: string } };
+  const settings = await sanityFetch<{
+    logo?: SanityImageSource | null;
+    seo?: { description?: string; image?: SanityImageSource | null };
   } | null>(
-    groq`*[_type == "globalSettings"][0] { logo, seo{ description, image{ ..., "url": asset->url } } }`,
+    groq`*[_type == "globalSettings"][0] { logo, seo{ description, image } }`,
     {},
-    { next: { revalidate: 86400 } }
+    ["layout"],
   );
 
   if (!settings) return {};
 
   const description = settings.seo?.description || undefined;
 
-  let image: string | undefined;
-  if (settings.seo?.image?.url) {
-    image = settings.seo.image.url;
-  } else if (settings.seo?.image) {
-    image = buildImageUrl(settings.seo.image, { width: 1200, height: 630 });
-  } else if (settings.logo) {
-    image = buildImageUrl(settings.logo, { width: 1200, height: 630 });
-  }
+  // Always crop to 1200×630, the size social platforms expect.
+  const source = settings.seo?.image ?? settings.logo;
+  const image = source
+    ? buildImageUrl(source, { width: 1200, height: 630 }) || undefined
+    : undefined;
 
   return { description, image };
 }

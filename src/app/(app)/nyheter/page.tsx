@@ -2,17 +2,13 @@ import { NewsListing } from "@/app/(app)/nyheter/NewsListing";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import type { ListingPage } from "@/lib/types/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
 import { buildBreadcrumbJsonLd } from "@/lib/utils/breadcrumbJsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "news" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "news" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { cleanPoliticianData, PoliticianWithNamnd } from "@/lib/politicians";
 import { portableTextComponents } from "@/lib/components/shared/PortableTextComponents";
 import { ContentHero } from "@/lib/components/shared/ContentHero";
@@ -40,9 +40,7 @@ import { portableTextToPlainText } from "@/lib/utils/portableText";
 
 // Generate static params for all politicians at build time
 export async function generateStaticParams() {
-  const politicians = await sanityClient.fetch<{ slug: string }[]>(
-    allPoliticianSlugsQuery,
-  );
+  const politicians = await sanityFetch<{ slug: string }[]>(allPoliticianSlugsQuery, {}, ["politicians"]);
 
   return politicians.map((politician) => ({
     slug: politician.slug,
@@ -56,11 +54,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const [politicianRaw, defaults] = await Promise.all([
-    sanityClient.fetch<PoliticianWithNamnd>(
-      politicianBySlugQuery,
-      { slug },
-      { next: { revalidate: 86400, tags: ["politicians", "news"] } },
-    ),
+    sanityFetch<PoliticianWithNamnd>(politicianBySlugQuery, { slug }, ["politicians", "news"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -99,13 +93,7 @@ export default async function PoliticianPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const politicianRaw = await sanityClient.fetch<PoliticianWithNamnd>(
-    politicianBySlugQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politicians", "news"] },
-    },
-  );
+  const politicianRaw = await sanityFetch<PoliticianWithNamnd>(politicianBySlugQuery, { slug }, ["politicians", "news"]);
 
   if (!politicianRaw) {
     notFound();

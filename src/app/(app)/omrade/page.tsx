@@ -1,7 +1,7 @@
 import { GeographicalAreaCard } from "@/lib/components/politics/geographicalAreaCard";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
 import { ROUTE_BASE } from "@/lib/routes";
@@ -14,11 +14,7 @@ import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politikOmrade" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikOmrade" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -46,12 +42,8 @@ type PoliticsPageData = {
 
 export default async function OmradePage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticsPageData>(politikPageQuery, {}, {
-      next: { revalidate: 86400, tags: ["politics"] },
-    }),
-    sanityClient.fetch<ListingPage>(listingPageByKeyQuery, { key: "politikOmrade" }, {
-      next: { revalidate: 86400, tags: ["listing-pages"] },
-    }),
+    sanityFetch<PoliticsPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikOmrade" }, ["listing-pages"]),
   ]);
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

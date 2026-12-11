@@ -5,8 +5,8 @@ import { PolicyList } from "@/lib/components/politics/policyList";
 import { ContentHero } from "@/lib/components/shared/ContentHero";
 import { ContentWithSidebar } from "@/lib/components/shared/ContentWithSidebar";
 import { politicalAreaPageQuery, allPoliticalAreaSlugsQuery } from "@/lib/queries/politik";
-import { globalSettingsQuery } from "@/lib/queries/globalSettings";
-import { sanityClient } from "@/lib/sanity/client";
+import { globalSettingsQuery, type GlobalSettingsData } from "@/lib/queries/globalSettings";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generateMetadata as generateSEOMetadata } from "@/lib/utils/seo";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
@@ -33,9 +33,7 @@ import { Button } from "@/lib/components/ui/button";
 
 // Generate static params for all political areas at build time
 export async function generateStaticParams() {
-  const areas = await sanityClient.fetch<{ slug: string }[]>(
-    allPoliticalAreaSlugsQuery
-  );
+  const areas = await sanityFetch<{ slug: string }[]>(allPoliticalAreaSlugsQuery, {}, ["politics"]);
   
   return areas.map((area) => ({
     slug: area.slug,
@@ -58,11 +56,7 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await sanityClient.fetch<PoliticalAreaPage>(
-    politicalAreaPageQuery,
-    { slug, areaId: "" },
-    { next: { revalidate: 86400, tags: ["politics", "news", "politicians"] } }
-  );
+  const data = await sanityFetch<PoliticalAreaPage>(politicalAreaPageQuery, { slug, areaId: "" }, ["politics", "news", "politicians"]);
 
   if (!data) {
     return generateSEOMetadata({
@@ -94,17 +88,9 @@ export const revalidate = 86400;
 export default async function PoliticalAreaSinglePage({ params }: Props) {
   const { slug } = await params;
   // First get the political area to get its ID for the politician query
-  const area = await sanityClient.fetch<{ _id: string } | null>(
-    groq`*[_type == "politicalArea" && slug.current == $slug][0] { _id }`,
-    { slug },
-    { next: { revalidate: 86400, tags: ["politics"] } }
-  );
-  const data = await sanityClient.fetch<PoliticalAreaPage>(
-    politicalAreaPageQuery,
-    { slug, areaId: area?._id || "" },
-    { next: { revalidate: 86400, tags: ["politics", "news", "politicians"] } }
-  );
-  const globalSettings = await sanityClient.fetch(globalSettingsQuery, {}, { next: { revalidate: 86400, tags: ["layout"] } });
+  const area = await sanityFetch<{ _id: string } | null>(groq`*[_type == "politicalArea" && slug.current == $slug][0] { _id }`, { slug }, ["politics"]);
+  const data = await sanityFetch<PoliticalAreaPage>(politicalAreaPageQuery, { slug, areaId: area?._id || "" }, ["politics", "news", "politicians"]);
+  const globalSettings = await sanityFetch<GlobalSettingsData | null>(globalSettingsQuery, {}, ["layout"]);
 
 
   const newsSection = data.latestNews?.length > 0 && (

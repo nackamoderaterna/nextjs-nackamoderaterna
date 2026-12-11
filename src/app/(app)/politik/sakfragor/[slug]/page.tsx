@@ -9,7 +9,7 @@ import {
   politicalIssuePageQuery,
   allPoliticalIssueSlugsQuery,
 } from "@/lib/queries/politik";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import {
   generateMetadata as generateSEOMetadata,
@@ -43,9 +43,7 @@ import { ReactNode } from "react";
 
 // Generate static params for all political issues at build time
 export async function generateStaticParams() {
-  const issues = await sanityClient.fetch<{ slug: string }[]>(
-    allPoliticalIssueSlugsQuery,
-  );
+  const issues = await sanityFetch<{ slug: string }[]>(allPoliticalIssueSlugsQuery, {}, ["politics"]);
 
   return issues.map((issue) => ({
     slug: issue.slug,
@@ -89,7 +87,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [data, defaults] = await Promise.all([
-    sanityClient.fetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, { next: { revalidate: 86400, tags: ["politics", "news", "politicians"] } }),
+    sanityFetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, ["politics", "news", "politicians"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -127,13 +125,7 @@ export const revalidate = 86400;
 
 export default async function PoliticalIssueSinglePage({ params }: Props) {
   const { slug } = await params;
-  const data = await sanityClient.fetch<PoliticalIssuePage>(
-    politicalIssuePageQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politics", "news", "politicians"] },
-    },
-  );
+  const data = await sanityFetch<PoliticalIssuePage>(politicalIssuePageQuery, { slug }, ["politics", "news", "politicians"]);
 
   if (!data) {
     notFound();

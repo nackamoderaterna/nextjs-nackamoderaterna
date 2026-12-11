@@ -9,7 +9,7 @@ import {
   geographicalAreaPageQuery,
   allGeographicalAreaSlugsQuery,
 } from "@/lib/queries/politik";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { generateMetadata as generateSEOMetadata } from "@/lib/utils/seo";
 import { portableTextToPlainText } from "@/lib/utils/portableText";
@@ -33,9 +33,7 @@ import { SetBreadcrumbTitle } from "@/lib/components/shared/BreadcrumbTitleConte
 
 // Generate static params for all geographical areas at build time
 export async function generateStaticParams() {
-  const areas = await sanityClient.fetch<{ slug: string }[]>(
-    allGeographicalAreaSlugsQuery,
-  );
+  const areas = await sanityFetch<{ slug: string }[]>(allGeographicalAreaSlugsQuery, {}, ["politics"]);
 
   return areas.map((area) => ({
     slug: area.slug,
@@ -56,11 +54,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await sanityClient.fetch<GeographicalAreaPage>(
-    geographicalAreaPageQuery,
-    { slug },
-    { next: { revalidate: 86400, tags: ["politics"] } }
-  );
+  const data = await sanityFetch<GeographicalAreaPage>(geographicalAreaPageQuery, { slug }, ["politics"]);
 
   if (!data) {
     return generateSEOMetadata({
@@ -91,13 +85,7 @@ export const revalidate = 86400;
 
 export default async function GeographicalAreaSinglePage({ params }: Props) {
   const { slug } = await params;
-  const data = await sanityClient.fetch<GeographicalAreaPage>(
-    geographicalAreaPageQuery,
-    { slug },
-    {
-      next: { revalidate: 86400, tags: ["politics", "news", "politicians"] },
-    },
-  );
+  const data = await sanityFetch<GeographicalAreaPage>(geographicalAreaPageQuery, { slug }, ["politics", "news", "politicians"]);
 
   if (!data) {
     notFound();

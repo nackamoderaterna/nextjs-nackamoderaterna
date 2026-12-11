@@ -1,7 +1,7 @@
 import { PoliticalAreaCard } from "@/lib/components/politics/politicalAreaCard";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
@@ -15,11 +15,7 @@ import type { ListingPage } from "@/lib/types/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politikKategori" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -53,12 +49,8 @@ type PoliticsPageData = {
 
 export default async function PolitikKategoriPage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticsPageData>(politikPageQuery, {}, {
-      next: { revalidate: 86400, tags: ["politics"] },
-    }),
-    sanityClient.fetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, {
-      next: { revalidate: 86400, tags: ["listing-pages"] },
-    }),
+    sanityFetch<PoliticsPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politikKategori" }, ["listing-pages"]),
   ]);
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

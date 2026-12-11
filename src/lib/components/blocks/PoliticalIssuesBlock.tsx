@@ -1,4 +1,4 @@
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { groq } from "next-sanity";
 import Block from "./Block";
 import { BlockHeading, getBlockHeading } from "./BlockHeading";
@@ -71,13 +71,7 @@ async function fetchPoliticalIssues(
     }
   `;
 
-  return sanityClient.fetch<PoliticalIssueData[]>(
-    query,
-    {},
-    {
-      next: { revalidate: 86400 },
-    },
-  );
+  return sanityFetch<PoliticalIssueData[]>(query, {}, ["politics"]);
 }
 
 export async function PoliticalIssuesBlock({

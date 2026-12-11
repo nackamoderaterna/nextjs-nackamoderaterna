@@ -3,7 +3,7 @@ import { MainNav } from "../navigation/MainNav";
 import { MobileNav } from "../navigation/MobileNav";
 import { SearchBar } from "../search/SearchBar";
 import { Button } from "@/lib/components/ui/button";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import {
   navigationQuery,
   NavigationData,
@@ -21,12 +21,8 @@ import { Heart } from "lucide-react";
 
 export default async function Header() {
   const [navigation, globalSettings] = await Promise.all([
-    sanityClient.fetch<NavigationData>(navigationQuery, {}, {
-      next: { revalidate: 86400, tags: ["layout"] },
-    }),
-    sanityClient.fetch<GlobalSettingsData>(globalSettingsQuery, {}, {
-      next: { revalidate: 86400, tags: ["layout"] },
-    }),
+    sanityFetch<NavigationData>(navigationQuery, {}, ["layout"]),
+    sanityFetch<GlobalSettingsData>(globalSettingsQuery, {}, ["layout"]),
   ]);
 
   const companyName = globalSettings?.companyName || "Nackamoderaterna";

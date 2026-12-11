@@ -4,7 +4,7 @@ import { PoliticalIssueItem } from "@/lib/components/politics/PoliticalIssueItem
 import { PoliticalArea, PoliticalIssue, GeographicalArea } from "~/sanity.types";
 import { politikPageQuery } from "@/lib/queries/politik";
 import { listingPageByKeyQuery } from "@/lib/queries/pages";
-import { sanityClient } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { getLucideIcon } from "@/lib/utils/iconUtils";
 import { generateMetadata as buildMetadata, getGlobalSeoDefaults } from "@/lib/utils/seo";
 import { Metadata } from "next";
@@ -19,11 +19,7 @@ import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [listing, defaults] = await Promise.all([
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politics" },
-      { next: { revalidate: 86400, tags: ["listing-pages"] } }
-    ),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politics" }, ["listing-pages"]),
     getGlobalSeoDefaults(),
   ]);
 
@@ -79,20 +75,8 @@ export type PoliticalIssuesPageData = {
 
 export default async function PoliticsPage() {
   const [data, listing] = await Promise.all([
-    sanityClient.fetch<PoliticalIssuesPageData>(
-      politikPageQuery,
-      {},
-      {
-        next: { revalidate: 86400, tags: ["politics"] },
-      }
-    ),
-    sanityClient.fetch<ListingPage>(
-      listingPageByKeyQuery,
-      { key: "politics" },
-      {
-        next: { revalidate: 86400, tags: ["listing-pages"] },
-      }
-    ),
+    sanityFetch<PoliticalIssuesPageData>(politikPageQuery, {}, ["politics"]),
+    sanityFetch<ListingPage>(listingPageByKeyQuery, { key: "politics" }, ["listing-pages"]),
   ]);
   // Section titles from CMS with fallbacks
   const titles = {
