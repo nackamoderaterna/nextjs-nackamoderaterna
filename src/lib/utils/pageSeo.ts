@@ -3,6 +3,7 @@ import { generateMetadata as generateBaseMetadata } from "./seo";
 import { buildImageUrl } from "@/lib/sanity/image";
 import type { PageData } from "@/lib/types/pages";
 import { portableTextToPlainText } from "./portableText";
+import { siteName } from "@/lib/site";
 
 /**
  * Extracts a plain text description from page blocks for SEO fallback.
@@ -40,8 +41,9 @@ export function generatePageMetadata(
   const url = slug ? `/${slug}` : "/";
   const pageTitle = page.title || "Sida";
 
-  // Use SEO title if set, otherwise use page title with site suffix
-  const seoTitle = page.seo?.title || `${pageTitle} | Nackamoderaterna`;
+  // Use the SEO title if set, otherwise the page title. The home page
+  // falls back to the site name alone.
+  const seoTitle = page.seo?.title || (slug === "hem" ? siteName : pageTitle);
 
   // Use SEO description if set, otherwise page header description, otherwise extract from blocks
   const seoDescription =

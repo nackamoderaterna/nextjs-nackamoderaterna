@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     listing?.seo?.title ||
     listing?.title ||
-    "Geografiska områden | Nackamoderaterna";
+    "Geografiska områden";
   const description =
     listing?.seo?.description ||
     "Läs mer om våra geografiska områden och vad vi gör för din del av Nacka.";

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
 
   const title =
-    listing?.seo?.title || listing?.title || "Evenemang | Nackamoderaterna";
+    listing?.seo?.title || listing?.title || "Evenemang";
   const description =
     listing?.seo?.description || "Kommande evenemang och aktiviteter";
 

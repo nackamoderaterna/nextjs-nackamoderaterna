@@ -3,7 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { buildImageUrl } from "@/lib/sanity/image";
 import { groq } from "next-sanity";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
 
 interface GenerateMetadataParams {
   title: string;
@@ -45,6 +45,17 @@ export async function getGlobalSeoDefaults(): Promise<GlobalSeoDefaults> {
   return { description, image };
 }
 
+const SITE_SUFFIX = new RegExp(`\\s*[|–-]\\s*${siteName}\\s*$`, "i");
+
+/**
+ * Strips a trailing " | Nackamoderaterna" (or "– Nackamoderaterna"), which
+ * editors sometimes type into SEO titles. The root layout's title template
+ * adds the suffix.
+ */
+export function withoutSiteSuffix(title: string): string {
+  return title.replace(SITE_SUFFIX, "").trim();
+}
+
 export function generateMetadata({
   title,
   description,
@@ -60,15 +71,20 @@ export function generateMetadata({
     ? (image.startsWith("http") ? image : `${siteUrl}${image}`)
     : undefined;
 
+  const pageTitle = withoutSiteSuffix(title);
+  const isSiteTitle = !pageTitle || pageTitle === siteName;
+  // Social cards don't use the title template, so give them the full title.
+  const fullTitle = isSiteTitle ? siteName : `${pageTitle} | ${siteName}`;
+
   return {
-    title,
+    title: isSiteTitle ? { absolute: siteName } : pageTitle,
     description,
     ...(keywords?.length ? { keywords } : {}),
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url: fullUrl,
-      siteName: "Nackamoderaterna",
+      siteName,
       images: imageUrl ? [{ url: imageUrl }] : undefined,
       type,
       ...(publishedTime && { publishedTime }),
@@ -76,7 +92,7 @@ export function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: fullTitle,
       description,
       images: imageUrl ? [imageUrl] : undefined,
     },

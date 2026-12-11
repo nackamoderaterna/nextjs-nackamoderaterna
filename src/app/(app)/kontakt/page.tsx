@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     listing?.seo?.title ||
     listing?.title ||
-    "Kontakta oss | Nackamoderaterna";
+    "Kontakta oss";
   const description =
     listing?.seo?.description ||
     "Har du frågor eller vill komma i kontakt med oss? Fyll i formuläret nedan så återkommer vi så snart som möjligt.";

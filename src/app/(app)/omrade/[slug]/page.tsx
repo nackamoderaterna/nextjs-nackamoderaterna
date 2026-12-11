@@ -72,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
 
   return generateSEOMetadata({
-    title: `${data.name} | Nackamoderaterna`,
+    title: `${data.name}`,
     description: descriptionText
       ? `${data.name} - ${descriptionText}`
       : `Läs mer om ${data.name}`,

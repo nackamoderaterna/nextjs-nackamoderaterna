@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
 
   const title =
-    listing?.seo?.title || listing?.title || "Nyheter | Nackamoderaterna";
+    listing?.seo?.title || listing?.title || "Nyheter";
   const description =
     listing?.seo?.description ||
     "Läs de senaste nyheterna från Nackamoderaterna";

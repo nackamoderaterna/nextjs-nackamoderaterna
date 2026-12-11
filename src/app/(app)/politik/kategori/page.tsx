@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     listing?.seo?.title ||
     listing?.title ||
-    "Politiska kategorier | Nackamoderaterna";
+    "Politiska kategorier";
   const description =
     listing?.seo?.description ||
     "Läs mer om våra politiska områden och kategorier som ekonomi, vård, klimat och miljö.";

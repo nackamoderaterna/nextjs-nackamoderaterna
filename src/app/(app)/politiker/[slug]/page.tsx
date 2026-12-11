@@ -77,7 +77,7 @@ export async function generateMetadata({
     : undefined;
 
   return generateSEOMetadata({
-    title: `${politician.name} | Nackamoderaterna`,
+    title: `${politician.name}`,
     description: bioText
       ? `${politician.name} - ${bioText}`
       : `Läs mer om ${politician.name}`,

@@ -56,7 +56,7 @@ export async function generateMetadata({
       : defaults.image;
 
   return generateSEOMetadata({
-    title: `${news.title} | Nackamoderaterna`,
+    title: `${news.title}`,
     description: news.excerpt || undefined,
     image: imageUrl,
     url: `${ROUTE_BASE.NEWS}/${slug}`,

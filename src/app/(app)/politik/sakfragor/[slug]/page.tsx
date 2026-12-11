@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `Läs mer om ${data.question}`;
 
   return generateSEOMetadata({
-    title: `${data.question} | Nackamoderaterna`,
+    title: `${data.question}`,
     description,
     image: imageUrl ?? undefined,
     url: `${ROUTE_BASE.POLITICS_ISSUES}/${slug}`,

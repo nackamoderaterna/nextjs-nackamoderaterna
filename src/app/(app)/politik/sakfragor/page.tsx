@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     listing?.seo?.title ||
     listing?.title ||
-    "Våra sakfrågor | Nackamoderaterna";
+    "Våra sakfrågor";
   const description =
     listing?.seo?.description ||
     "Läs mer om våra kärnfrågor och uppfyllda vallöften inom Nacka.";

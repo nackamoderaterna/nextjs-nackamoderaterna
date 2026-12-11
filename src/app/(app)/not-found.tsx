@@ -12,7 +12,7 @@ import { formatPhoneNumber } from "@/lib/utils/phoneUtils";
 import { ROUTE_BASE } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Sidan hittades inte – Nackamoderaterna",
+  title: "Sidan hittades inte",
 };
 
 const kommunalradQuery = groq`
