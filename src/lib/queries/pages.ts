@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { byEffectiveDateDesc, effectiveDate, newsCardFields, politicalAreaRef } from "./fragments";
 
 export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][0] {
   _id,
@@ -107,102 +108,27 @@ export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][
     // Resolved items depending on mode (limit: 10)
     "resolvedItems": select(
       // MANUAL
-      mode == "manual" => (items[]->{
-        _id,
-        _publishedAt,
-        title,
-        excerpt,
-        publishedAt,
-        dateOverride,
-        _createdAt,
-        "effectiveDate": coalesce(dateOverride, _createdAt),
-        slug,
-        mainImage{
-          ...,
-          hotspot,
-          crop,
-          "url": asset->url
-        }
-      })[0...10],
+      mode == "manual" => (items[]->{ ${newsCardFields} })[0...10],
 
       // LATEST
       mode == "latest" => *[_type == "news"]
-        | order(coalesce(dateOverride, _createdAt) desc)
-        [0...10]{
-          _id,
-          _createdAt,
-          title,
-          excerpt,
-          publishedAt,
-          slug,
-          dateOverride,
-          "effectiveDate": coalesce(dateOverride, _createdAt),
-          mainImage{
-            ...,
-            hotspot,
-            crop,
-            "url": asset->url
-          }
-        },
+        | ${byEffectiveDateDesc}
+        [0...10]{ ${newsCardFields} },
 
       // BY POLITICAL AREA
       mode == "politics" && defined(politicalArea) => *[_type == "news" && references(^.politicalArea._ref)]
-        | order(coalesce(dateOverride, _createdAt) desc)
-        [0...10]{
-          _id,
-          _createdAt,
-          title,
-          excerpt,
-          publishedAt,
-          slug,
-          dateOverride,
-          "effectiveDate": coalesce(dateOverride, _createdAt),
-          mainImage{
-            ...,
-            hotspot,
-            crop,
-            "url": asset->url
-          }
-        },
+        | ${byEffectiveDateDesc}
+        [0...10]{ ${newsCardFields} },
 
       // BY GEOGRAPHIC AREA
       mode == "area" && defined(geographicArea) => *[_type == "news" && references(^.geographicArea._ref)]
-        | order(coalesce(dateOverride, _createdAt) desc)
-        [0...10]{
-          _id,
-          _createdAt,
-          title,
-          excerpt,
-          publishedAt,
-          slug,
-          dateOverride,
-          "effectiveDate": coalesce(dateOverride, _createdAt),
-          mainImage{
-            ...,
-            hotspot,
-            crop,
-            "url": asset->url
-          }
-        },
+        | ${byEffectiveDateDesc}
+        [0...10]{ ${newsCardFields} },
 
       // DEFAULT → empty array
        *[_type == "news"]
-        | order(coalesce(dateOverride, _createdAt) desc)
-        [0...10]{
-          _id,
-          _createdAt,
-          title,
-          excerpt,
-          publishedAt,
-          slug,
-          dateOverride,
-          "effectiveDate": coalesce(dateOverride, _createdAt),
-          mainImage{
-            ...,
-            hotspot,
-            crop
-          }
-        },
+        | ${byEffectiveDateDesc}
+        [0...10]{ ${newsCardFields} },
     )
   },
     // IMAGE GALLERY START
@@ -225,12 +151,7 @@ export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][
     // POLITICAL AREAS START
     _type == "block.politicalAreas" => {
       heading{ title, subtitle, anchorId },
-      "items": items[]->{
-        _id,
-        name,
-        slug,
-        icon{ name }
-      }
+      "items": items[]->{ ${politicalAreaRef} }
     },
     // POLITICAL AREAS END
     // GEOGRAPHICAL AREAS START
@@ -258,12 +179,7 @@ export const pageBySlugQuery = groq`*[_type == "page" && slug.current == $slug][
         slug,
         featured,
         fulfilled,
-        "politicalAreas": politicalAreas[]->{
-          _id,
-          name,
-          slug,
-          icon{ name }
-        },
+        "politicalAreas": politicalAreas[]->{ ${politicalAreaRef} },
         "geographicalAreas": geographicalAreas[]->{
           _id,
           name,

@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { byEffectiveDateDesc, effectiveDate, politicalAreaRef, newsCardFields } from "./fragments";
 
 export const newsQuery = groq`
 *[
@@ -10,7 +11,7 @@ export const newsQuery = groq`
     ...,
     "dimensions": asset->metadata.dimensions
   },
-  "effectiveDate": coalesce(dateOverride, _createdAt),
+  ${effectiveDate},
 
   "documents": documents[]{
     title,
@@ -25,12 +26,7 @@ export const newsQuery = groq`
     image{ ..., hotspot, crop }
   },
 
-  "politicalAreas": politicalAreas[]->{
-    _id,
-    name,
-    slug,
-    icon{ name }
-  },
+  "politicalAreas": politicalAreas[]->{ ${politicalAreaRef} },
 
   "geographicalAreas": geographicalAreas[]->{
     _id,
@@ -55,49 +51,18 @@ export const newsQuery = groq`
     _type == "news"
     && defined(^.articleSeries._ref)
     && references(^.articleSeries._ref)
-  ] | order(coalesce(dateOverride, _createdAt) desc) {
-    _id,
-    title,
-    slug,
-    excerpt,
-    mainImage{ ..., hotspot, crop },
-    "effectiveDate": coalesce(dateOverride, _createdAt)
-  },
+  ] | ${byEffectiveDateDesc} { ${newsCardFields} },
 
   "relatedByPoliticalArea": *[
     _type == "news"
     && defined(^.politicalAreas[0]._ref)
     && references(^.politicalAreas[0]._ref)
     && slug.current != ^.slug.current
-  ] | order(coalesce(dateOverride, _createdAt) desc)[0...4] {
-    _id,
-    title,
-    slug,
-    excerpt,
-    mainImage{ ..., hotspot, crop },
-    "effectiveDate": coalesce(dateOverride, _createdAt)
-  }
+  ] | ${byEffectiveDateDesc}[0...4] { ${newsCardFields} }
 }
 `;
 
-export const newsListQuery = groq`*[_type == "news"] | order(
-  coalesce(dateOverride, _createdAt) desc
-) {
-  _id,
-  title,
-  slug,
-  excerpt,
-  mainImage{ ..., hotspot, crop },
-  _createdAt,
-  _updatedAt,
-  dateOverride,
-  _rev,
-  "effectiveDate": coalesce(dateOverride, _createdAt),
-  "politicalAreas": politicalAreas[]-> {
-    _id,
-    title
-  }
-}`;
+export const newsListQuery = groq`*[_type == "news"] | ${byEffectiveDateDesc} { ${newsCardFields} }`;
 
 // Query to get all news slugs for static generation
 export const allNewsSlugsQuery = groq`*[_type == "news" && defined(slug.current)] {
@@ -110,32 +75,7 @@ export const newsListPaginatedQuery = groq`{
     _type == "news"
     && ($areaSlug == null || $areaSlug == "" || $areaSlug in politicalAreas[]->slug.current)
     && ($variant == null || variant == $variant)
-  ] | order(
-    coalesce(dateOverride, _createdAt) desc
-  )[$start...$end] {
-    _id,
-    title,
-    slug,
-    excerpt,
-    mainImage{ ..., hotspot, crop },
-    variant,
-    _createdAt,
-    _updatedAt,
-    dateOverride,
-    _rev,
-    "effectiveDate": coalesce(dateOverride, _createdAt),
-    "politicalAreas": politicalAreas[]-> {
-      _id,
-      name,
-      slug,
-      icon{ name }
-    },
-    "series": articleSeries->{
-      _id,
-      title,
-      slug
-    }
-  },
+  ] | ${byEffectiveDateDesc}[$start...$end] { ${newsCardFields} },
   "total": count(*[
     _type == "news"
     && ($areaSlug == null || $areaSlug == "" || $areaSlug in politicalAreas[]->slug.current)
