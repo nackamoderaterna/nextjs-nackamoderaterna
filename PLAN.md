@@ -70,15 +70,15 @@ Tasks run in this order. A task lists the tasks it depends on; everything else w
 
 **Phase 3: Password-protected news** (needs T01, T02, T03, T04, T05)
 
-- [ ] T18 Add the protection fields to the news schema
-- [ ] T19 Make the Sanity client server-only with a read token (needs T01, T03, T06)
-- [ ] T20 Add the access-cookie helpers (needs T19)
-- [ ] T21 Update queries, sitemap and metadata for protected articles (needs T04, T18)
-- [ ] T22 Add the unlock and content server actions (needs T20, T21)
-- [ ] T23 Add the protected media route (needs T20, T21)
-- [ ] T24 Build the password gate on the article page (needs T22, T23)
-- [ ] T25 Show attachments as locked in the sidebar (needs T24)
-- [ ] T26 Mark protected articles in every list and in search (needs T21)
+- [x] T18 Add the protection fields to the news schema
+- [x] T19 Make the Sanity client server-only with a read token (needs T01, T03, T06)
+- [x] T20 Add the access-cookie helpers (needs T19)
+- [x] T21 Update queries, sitemap and metadata for protected articles (needs T04, T18)
+- [x] T22 Add the unlock and content server actions (needs T20, T21)
+- [x] T23 Add the protected media route (needs T20, T21)
+- [x] T24 Build the password gate on the article page (needs T22, T23)
+- [x] T25 Show attachments as locked in the sidebar (needs T24)
+- [x] T26 Mark protected articles in every list and in search (needs T21)
 
 **Phase 4: Refactors and tooling** (after Phase 3 is merged)
 
