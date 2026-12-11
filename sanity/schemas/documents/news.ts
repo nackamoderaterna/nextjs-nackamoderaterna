@@ -9,6 +9,7 @@ export const news = defineType({
     { name: "media", title: "Media" },
     { name: "relations", title: "Relationer" },
     { name: "metadata", title: "Metadata" },
+    { name: "access", title: "Åtkomst" },
   ],
   fields: [
     defineField({
@@ -208,6 +209,31 @@ export const news = defineType({
       type: "date",
       group: "metadata",
     }),
+    defineField({
+      name: "isProtected",
+      title: "Lösenordsskyddad",
+      description:
+        "Bara besökare med lösenordet kan läsa artikeln och ladda ner bifogade dokument. Rubrik, ingress och huvudbild syns fortfarande för alla.",
+      type: "boolean",
+      initialValue: false,
+      group: "access",
+    }),
+    defineField({
+      name: "accessPassword",
+      title: "Lösenord",
+      description:
+        "Dela lösenordet med dem som ska ha tillgång. Om du ändrar det måste alla ange det nya lösenordet.",
+      type: "string",
+      group: "access",
+      hidden: ({ document }) => !document?.isProtected,
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (!context.document?.isProtected) return true;
+          if (!value) return "Ange ett lösenord";
+          if (value.length < 6) return "Minst 6 tecken";
+          return true;
+        }),
+    }),
   ],
   orderings: [
     {
@@ -230,8 +256,26 @@ export const news = defineType({
   preview: {
     select: {
       title: "title",
-      date: "publishedAt",
       media: "mainImage",
+      isProtected: "isProtected",
+      dateOverride: "dateOverride",
+      createdAt: "_createdAt",
+    },
+    prepare({ title, media, isProtected, dateOverride, createdAt }) {
+      const date = dateOverride || createdAt;
+      const formatted = date
+        ? new Intl.DateTimeFormat("sv-SE", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "Europe/Stockholm",
+          }).format(new Date(date))
+        : "";
+      return {
+        title,
+        media,
+        subtitle: isProtected ? `Lösenordsskyddad · ${formatted}` : formatted,
+      };
     },
   },
 });
