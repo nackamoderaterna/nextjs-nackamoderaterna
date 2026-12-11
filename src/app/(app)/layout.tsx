@@ -31,11 +31,16 @@ export default function RootLayout({
         >
           Hoppa till innehåll
         </a>
-        <Header />
-        <main id="main" tabIndex={-1} className="flex flex-col outline-none">
-          <div className="flex-1">{children}</div>
-        </main>
-        <Footer />
+        {/* Keep these grouped. As separate <body> children they gave
+            different useId values on the server and the client (hydration
+            mismatches in Radix ids), so don't flatten this fragment. */}
+        <>
+          <Header />
+          <main id="main" tabIndex={-1} className="flex flex-col outline-none">
+            <div className="flex-1">{children}</div>
+          </main>
+          <Footer />
+        </>
         <Analytics />
         <SpeedInsights />
       </body>
