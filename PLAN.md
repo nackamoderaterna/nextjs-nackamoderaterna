@@ -82,11 +82,11 @@ Tasks run in this order. A task lists the tasks it depends on; everything else w
 
 **Phase 4: Refactors and tooling** (after Phase 3 is merged)
 
-- [ ] T27 Add `listingMetadata` and a `<JsonLd>` component
-- [ ] T28 Replace `any` and casts with generated query types (needs T05)
-- [ ] T29 Merge the two data tables into a generic `DataTable`
-- [ ] T30 Add a lint and type-check GitHub Action
-- [ ] T31 Merge `PageHeader` and `ContentHero` into one hero
+- [x] T27 Add `listingMetadata` and a `<JsonLd>` component
+- [x] T28 Replace `any` and casts with generated query types (needs T05)
+- [x] T29 Merge the two data tables into a generic `DataTable`
+- [x] T30 Add a lint and type-check GitHub Action
+- [x] T31 Merge `PageHeader` and `ContentHero` into one hero
 
 ## Phase 1: Foundations
 
