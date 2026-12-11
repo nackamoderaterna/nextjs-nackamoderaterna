@@ -96,6 +96,20 @@ export const protectedNewsContentQuery = groq`
 `;
 
 // Query to get all news slugs for static generation
+/**
+ * Three unprotected articles to suggest under a protected article's password
+ * form: ones sharing a political area first, then the latest.
+ */
+export const readMoreNewsQuery = groq`
+*[
+  _type == "news"
+  && slug.current != $slug
+  && coalesce(isProtected, false) == false
+] | order(select(count(politicalAreas[_ref in $areaIds]) > 0 => 1, 0) desc, coalesce(dateOverride, _createdAt) desc)[0...3] {
+  ${newsCardFields}
+}
+`;
+
 export const allNewsSlugsQuery = groq`*[_type == "news" && defined(slug.current)] {
   "slug": slug.current,
   "isProtected": coalesce(isProtected, false),

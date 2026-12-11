@@ -46,6 +46,17 @@ The Sanity client (`src/lib/sanity/client.ts`) is server-only and carries the re
 - After any schema change or query change, regenerate types with `npm run typegen` and commit `schema.json` and `sanity.types.ts`. Queries built at runtime (such as the one in `PoliticalIssuesBlock`) are skipped with a warning.
 - The icons editors can pick for political areas and other content come from one list, `src/lib/icons/cmsIcons.ts`, shared by the site and the Studio. To offer a new icon, add it there.
 
+## Password-protected news
+
+Editors can protect a news article: in the Studio, open the article's **Åtkomst** group, tick **Lösenordsskyddad** and set a **Lösenord** (at least 6 characters). Share the password with the people who should read it.
+
+- Title, date, badges, political areas, excerpt and main image stay public. The body, body images and attached documents are sent only after the right password is entered.
+- Unlocking lasts 30 days in that browser. Changing the password locks everyone out until they enter the new one.
+- Protected articles are `noindex` and left out of the sitemap, and lists and search mark them with a lock.
+- This is only secure while the dataset is **private** and the site reads it with `SANITY_API_READ_TOKEN`; with a public dataset, anyone can query the content directly.
+
+The code: `src/lib/news-access.ts` (signed access cookies), `src/app/(app)/nyheter/[slug]/actions.ts` (server actions that check the password and return the content) and `src/app/api/nyheter/[slug]/media/[assetId]/route.ts` (serves body images and attachments to visitors with access, so Sanity asset URLs never reach the browser). The gate itself is `src/lib/components/news/ProtectedArticle.tsx`.
+
 ## Images
 
 Sanity images go through `SanityImage` (`src/lib/components/shared/SanityImage.tsx`), which builds the base URL (crop, hotspot, aspect ratio, format), and the site-wide `next/image` loader in `src/lib/sanity/imageLoader.ts`, which sets the width for each srcset entry. Sanity's CDN does the resizing, so Vercel's image optimisation isn't used.
