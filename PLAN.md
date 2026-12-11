@@ -47,26 +47,26 @@ Tasks run in this order. A task lists the tasks it depends on; everything else w
 
 **Phase 1: Foundations**
 
-- [ ] T01 Build image URLs without the Sanity client
-- [ ] T02 Add a `sanityFetch` helper with typed cache tags
-- [ ] T03 Move the event fetch into a server action and delete `EventCalendar` (needs T02)
-- [ ] T04 Share GROQ projections as fragments
-- [ ] T05 Fix `typegen` and remove the stale schema copy
-- [ ] T06 Clean up the repo, dependencies, scripts and `/studio` leftovers
-- [ ] T07 Delete dead code and share the site URL and icon list
-- [ ] T08 Bring `README.md` up to date (needs T05, T06, T07)
+- [x] T01 Build image URLs without the Sanity client
+- [x] T02 Add a `sanityFetch` helper with typed cache tags
+- [x] T03 Move the event fetch into a server action and delete `EventCalendar` (needs T02)
+- [x] T04 Share GROQ projections as fragments
+- [x] T05 Fix `typegen` and remove the stale schema copy
+- [x] T06 Clean up the repo, dependencies, scripts and `/studio` leftovers
+- [x] T07 Delete dead code and share the site URL and icon list
+- [x] T08 Bring `README.md` up to date (needs T05, T06, T07)
 
 **Phase 2: Security fix and quick wins**
 
-- [ ] T09 Escape and validate contact form input
-- [ ] T10 Show the first page-builder blocks without the fade-in
-- [ ] T11 Load search only when it's used
-- [ ] T12 Trim client components, the icon map and the second icon library (needs T07)
-- [ ] T13 Add error pages, a skip link and root metadata
-- [ ] T14 Fix the duplicate home page, icons and manifest
-- [ ] T15 Render breadcrumbs on the server
-- [ ] T16 Improve structured data, canonicals and share images (needs T07, T13, T15)
-- [ ] T17 Load all Sanity images through one custom loader (needs T01)
+- [x] T09 Escape and validate contact form input
+- [x] T10 Show the first page-builder blocks without the fade-in
+- [x] T11 Load search only when it's used
+- [x] T12 Trim client components, the icon map and the second icon library (needs T07)
+- [x] T13 Add error pages, a skip link and root metadata
+- [x] T14 Fix the duplicate home page, icons and manifest
+- [x] T15 Render breadcrumbs on the server
+- [x] T16 Improve structured data, canonicals and share images (needs T07, T13, T15)
+- [x] T17 Load all Sanity images through one custom loader (needs T01)
 
 **Phase 3: Password-protected news** (needs T01, T02, T03, T04, T05)
 

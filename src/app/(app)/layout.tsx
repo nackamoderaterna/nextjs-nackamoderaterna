@@ -31,9 +31,9 @@ export default function RootLayout({
         >
           Hoppa till innehåll
         </a>
-        {/* Keep these grouped. As separate <body> children they gave
-            different useId values on the server and the client (hydration
-            mismatches in Radix ids), so don't flatten this fragment. */}
+        {/* Grouped as before the breadcrumb provider was removed. As
+            separate <body> children the dev server hydrated with different
+            useId values (Radix id mismatches); production builds didn't. */}
         <>
           <Header />
           <main id="main" tabIndex={-1} className="flex flex-col outline-none">
